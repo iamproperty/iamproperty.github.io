@@ -1,7 +1,7 @@
 import { InsightsDataController, insightsMapDisabled, readInsightsSnapshot } from '../modules/insights-data';
 
 class iamAppInsights extends HTMLElement {
-  rowlimit = 500;
+  rowlimit = 5000;
   private dataController: InsightsDataController | null = null;
   private dataSourceMarkup: string | null = null;
   private dataDetails: Parameters<InsightsDataController['configure']>[0] | null = null;
