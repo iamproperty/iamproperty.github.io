@@ -19,7 +19,12 @@ const layout = ref('layout1');
   </select>
   <hr class="mb-5"/>
 
-  <Dashboard role="main" :data-layout="layout" data-widget-template='50/50' data-widgets='[{"name": "admin 1"}]'>
+  <Dashboard
+  id="dashboard"
+  class="enable-lg-breakpoint"
+  role="main"
+  :data-layout="layout"
+  >
     <h1 slot="title">Welcome, James</h1>
     <button slot="button" class="btn btn-primary">Add new record</button>
     <Card slot="insight">
@@ -32,7 +37,7 @@ const layout = ref('layout1');
       Card content
     </Card>
 
-    <div class="admin-panel" slot="widget">
+    <div id="widget1" slot="widget">
       <h2>Admin Panel 1</h2>
       <table>
         <thead>
@@ -50,7 +55,7 @@ const layout = ref('layout1');
       </table>
 
     </div>
-    <div class="admin-panel" slot="widget">
+    <div id="widget2" slot="widget">
       <h2>Admin Panel 2</h2>
       <table>
         <thead>
@@ -68,7 +73,7 @@ const layout = ref('layout1');
       </table>
 
     </div>
-    <div class="admin-panel" slot="widget">
+    <div id="widget3" slot="widget">
       <h2>Admin Panel 3</h2>
       <table>
         <thead>
@@ -86,7 +91,7 @@ const layout = ref('layout1');
       </table>
 
     </div>
-    <div class="admin-panel" slot="widget">
+    <div id="widget4" slot="widget">
       <h2>Admin Panel 4</h2>
       <table>
         <thead>

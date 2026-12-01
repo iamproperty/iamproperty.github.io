@@ -70,6 +70,12 @@ fs.watch(watchFolderModules, { recursive: true }, (event, filename) => {
           console.log(`table-ajax compiled`);
         }
 
+        if(component == "widgets"){
+
+          exec(`rollup --environment COMPONENT:dashboard --config rollup-component.config.cjs --sourcemap`);
+          console.log(`dashboard compiled`);
+        }
+
         prevComp = component;
         clearTimeout(compTimeout);
         compTimeout = setTimeout(function(){

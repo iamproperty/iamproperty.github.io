@@ -8,8 +8,14 @@
 
 @use '../elements/admin-panel.css' as *;
 
+@use '../components/widgets.component.scss' as *;
 
 @layer legacy, reset, elements, components, templates, overrides, utilities, debug;
+
+
+
+
+
 
 :host {
   display: contents!important;
@@ -20,7 +26,7 @@ slot[name="insight"] {
 }
 
 
-* {
+*, *:before, *:after {
   box-sizing: border-box;
 }
 
@@ -48,6 +54,9 @@ slot[name="insight"] {
 }
 
 */
+
+
+
 
 :host([data-layout="layout2"]){
   
@@ -91,23 +100,12 @@ slot[name="insight"] {
 
 // #region widget slot styles
 slot[name="widget"] {
-  display: grid;
-  grid-template-columns: subgrid;
-  gap-row: 1rem;
-
+  //display: grid;
+  //grid-template-columns: subgrid;
+  //gap-row: 1rem;
 }
 
-#widgetWrapper {
-  display: block;
-  width: calc(100% + 2rem);
-  max-width: calc(100%);
-  padding: 0 1rem;
-  overflow: hidden;
-  margin-bottom: 2rem;
-  margin-inline: -1rem;
-}
-
-::slotted(.admin-panel[slot="widget"]) {
+::slotted([slot="widget"]) {
   grid-column: auto / span var(--col-span, 4)!important;
   resize: block!important;
   overflow: auto;
@@ -115,30 +113,4 @@ slot[name="widget"] {
   max-width: 100%;
   min-height: calc(var(--max-height-md) - var(--mh-modifier, 0rem));
 }
-
-::slotted(.admin-panel.widget-md) {
-  height: calc(var(--max-height-md) - var(--mh-modifier, 0rem));
-}
-
-::slotted(.admin-panel.widget-lg) {
-  height: calc(var(--max-height-lg) - var(--mh-modifier, 0rem));
-}
-
 // #endregion
-
-// #region widget row styles 
-.widget-row > * {
-  
-  grid-column: auto / span var(--col-span, 4)!important;
-  resize: block!important;
-  overflow: auto;
-
-  max-width: 100%;
-  min-height: calc(var(--max-height-md) - var(--mh-modifier, 0rem));
-
-  &[data-resizing="true"] {
-    resize: both!important;
-  }
-}
-
-// #region 

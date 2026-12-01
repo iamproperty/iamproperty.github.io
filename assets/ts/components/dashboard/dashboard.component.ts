@@ -1,4 +1,4 @@
-import { createWidgets, attachDragEvents, attachDragEventsToRows, attachResizeEvents } from '../../modules/widgets';
+import { createWidgets, createWidgetRows, attachDragEvents, attachDragEventsToRows, attachResizeEvents, updateWidgetData, updateWidgetRows } from '../../modules/widgets';
 class iamDashboard extends HTMLElement {
   constructor() {
     super();
@@ -21,7 +21,7 @@ class iamDashboard extends HTMLElement {
       <div id="insight-wrapper">
         <slot name="insight"></slot>
       </div>
-      <div id="widgetWrapper">
+      <div class="widget-wrapper">
         <!-- Initial widget row template, will be dynamically updated and split into multiple rows by JavaScript -->
         <div id="startup-widget-row" class="widget-row sub-grid">
           <slot name="widget"></slot>
@@ -62,142 +62,93 @@ class iamDashboard extends HTMLElement {
 
 
 
+
     // #region widgets
     const slottedItems = Array.from(this.querySelectorAll('[slot="widget"]')) as HTMLElement[];
-    const widgetWrapper = this.shadowRoot.querySelector('#widgetWrapper');
 
-    const [widgets, widgetRows] = createWidgets(widgetWrapper, slottedItems);
+    let errorCount = 0;
+    slottedItems.forEach((el, index) => {
+      if(!el.hasAttribute('id')) {
 
-    console.log('widgets:', widgets);
-    console.log('widgetRows:', widgetRows);
-
-    attachDragEventsToRows(widgetWrapper, widgetRows);
-    attachDragEvents(widgetWrapper, widgets);
-
-    attachResizeEvents(widgetWrapper, widgets);
-
-    console.log('hey')
-    /*
-
-
-    let activeWidget: HTMLElement | null = null;
-
-    const resizeObserver = new ResizeObserver(entries => {
-      for(const entry of entries) {
-        if(entry.target instanceof HTMLElement) {
-
-          widgets.forEach((widget, index) => {
-            widget.classList.remove('widget-sm','widget-md','widget-lg');
-          });
-        }
+        console.error(`Widget at index ${index} is missing id attribute: `, el);
+        errorCount++;
       }
     });
+    if (errorCount > 0) {
+      console.error(`Total widgets missing id attribute: ${errorCount}`);
+      return;
+    }
 
+    console.log('All widgets have valid id attributes');
+    const widgetWrapper = this.shadowRoot.querySelector('.widget-wrapper') as HTMLElement;
+    const widgetOrder = JSON.parse(this.getAttribute('data-widget-order') || '[]');
+    const widgetSizes = JSON.parse(this.getAttribute('data-widget-sizes') || '{}');
+    const widgetRowsData = JSON.parse(this.getAttribute('data-widget-rows') || '[]');
+    const widgets = createWidgets(slottedItems, widgetOrder, widgetSizes);
+    const widgetRows = createWidgetRows(widgets, widgetRowsData);
 
+    widgetWrapper.innerHTML = '';
 
-    widgets.forEach((widget, index) => {
+    widgetRows.forEach(row => widgetWrapper.appendChild(row));
 
+    attachDragEventsToRows(this, widgetWrapper, widgetRows);
+    attachDragEvents(this, widgetWrapper, widgets);
 
-      widget.setAttribute('draggable', 'true');
-      widget.setAttribute('data-index', index.toString());
-
-      const startingWidth = widget.offsetWidth;
-      widget.setAttribute('data-resizing', 'true');
-      widget.setAttribute('data-starting-width', startingWidth.toString());
-
-      widget.style.setProperty('width', startingWidth + 'px');
-
-
-      widget.addEventListener('mousedown', event => {
-        activeWidget = widget;
-
-        console.log('Widget interaction started:', widget);
-        widgetContainer?.setAttribute('data-interacting', 'true');
-
-        widgets.forEach((innerWidget, index) => {
-
-          if(innerWidget !== widget) {
-            innerWidget.style.setProperty('width', innerWidget.offsetWidth + 'px');
-            innerWidget.removeAttribute('data-resizing');
-          }
-
-        });
-
-        // disable the previous selection or interaction
-        widgets.forEach(w => w.removeAttribute('data-resizing'));
-        widget.setAttribute('data-resizing', 'true');
-      });
-
-      // check when the widget is being resized
-
-      // use a resizze observer to track changes in widget size
-
-      resizeObserver.observe(widget);
-
+    this.addEventListener('update-widget-data', () => {
+      console.log('Update widget data event received');
+      updateWidgetData(this, widgetWrapper);
+      updateWidgetRows(this, widgetWrapper);
     });
+    attachResizeEvents(this, widgetWrapper, widgets);
 
-    widgetContainer.addEventListener('dragover', event => {
-      event.preventDefault();
-    });
-
-    widgetContainer.addEventListener('mouseup', event => {
-      activeWidget = null;
-
-      const columnWidth = widgetContainer?.offsetWidth ? widgetContainer.offsetWidth / 12 : 0;
-
-      widgets.forEach((widget, index) => {
-
-        widget.removeAttribute('data-resizing');
-
-        const width = widget.offsetWidth;
-
-
-        //console.log(index, width);
-
-        let col = Math.round(width / columnWidth);
-        if(col < 3) col = 3;
-        if(col > 12) col = 12;
-        widget.style.setProperty('--col-span', col);
-        // Remove the width set
-        widget.style.width = '';
-
-
-        const height = widget.offsetHeight;
-        //console.log('Height:', height);
-        if(height > 400) {
-          widget.classList.add('widget-lg');
-        }
-        else  {
-          widget.classList.remove('widget-lg');
-        }
-
-        widget.style.height = '';
-      });
-
-
-      // Clear the data attributes used as flags for interaction and resizing
-
-      setTimeout(() => {
-        widgetContainer?.removeAttribute('data-interacting');
-        widgetContainer?.removeAttribute('data-resizing');
-      }, 10);
-
-    });
-
-
-    */
     // #endregion widgets
   }
 
   static get observedAttributes(): Array<string> {
-    return ['data-selected'];
+    return ['data-widget-order', 'data-widget-sizes', 'data-widget-rows'];
   }
 
   attributeChangedCallback(attrName, oldVal, newVal): void {
+
+    if(!newVal || newVal === oldVal) return;
+
     switch (attrName) {
-      case 'data-selected': {
+      case 'data-widget-order': {
 
+        window.dispatchEvent(new CustomEvent('widget-order-changed', {
+          detail: {
+            order: JSON.parse(newVal ?? '[]')
+          }
+        }));
 
+        if(this.hasAttribute('id'))
+          window.localStorage.setItem(`widget-order-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
+
+        break;
+      }
+      case 'data-widget-sizes': {
+
+        window.dispatchEvent(new CustomEvent('widget-sizes-changed', {
+          detail: {
+            sizes: JSON.parse(newVal ?? '[]')
+          }
+        }));
+
+        if(this.hasAttribute('id'))
+          window.localStorage.setItem(`widget-sizes-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
+
+        break;
+      }
+      case 'data-widget-rows': {
+
+        window.dispatchEvent(new CustomEvent('widget-rows-changed', {
+          detail: {
+            rows: JSON.parse(newVal ?? '[]')
+          }
+        }));
+
+        if(this.hasAttribute('id'))
+          window.localStorage.setItem(`widget-rows-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
 
         break;
       }
