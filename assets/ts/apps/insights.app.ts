@@ -45,7 +45,10 @@ class iamAppInsights extends HTMLElement {
 
 
       <div class="insights-header pb-2">
-        <strong class="d-block insight-count"><span id="count"></span> <span id="count-text"></span></strong>
+        <div>
+          <strong class="d-block insight-count pb-1"><span id="count"></span> <span id="count-text"></span></strong>
+          <span class="d-block text-body pb-1">Data updated daily at 10am</span>
+        </div>
         <div id="view-controls" class="d-none">
 
           <label class="tag tag--toggle"><input type="radio" name="view" value="split"><i class="fa-regular fa-table-columns"></i> Split</label>
