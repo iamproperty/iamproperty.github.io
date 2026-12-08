@@ -330,11 +330,7 @@ export class TestElement extends EventTarget {
 
   appendChild(child) {
     if (!child) return child;
-    child.parentNode = this;
-    child.parentElement = this;
-    this.children.push(child);
-    this._innerHTML = '';
-    return child;
+    return this.insertBefore(child, null);
   }
 
   append(...items) {
@@ -366,6 +362,8 @@ export class TestElement extends EventTarget {
   }
 
   insertBefore(child, reference) {
+    if (child === reference) return child;
+    child.parentNode?.removeChild(child);
     child.parentNode = this;
     child.parentElement = this;
     const index = reference ? this.children.indexOf(reference) : -1;

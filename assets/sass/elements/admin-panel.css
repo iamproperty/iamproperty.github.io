@@ -289,4 +289,27 @@
     }
   }
   /* #endregion */
+
+  /* #region Admin panel content */
+  .admin-panel:has(.admin-panel__content){
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+
+    & > :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .admin-panel__heading):not(.lead):first-child {
+
+      margin: 0;
+    }
+  }
+  .admin-panel__content {
+    position: absolute;
+    top: 3.5rem;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    overflow: auto;
+    padding: var(--padding-top) var(--padding-x) var(--padding-bottom) var(--padding-x);
+  }
+  /* #endregion */
 }

@@ -1,4 +1,5 @@
-import { createWidgets, createWidgetRows, attachDragEvents, attachDragEventsToRows, attachResizeEvents, updateWidgetData, updateWidgetRows } from '../../modules/widgets';
+import { createWidgets, createWidgetRows, attachDragEvents, attachDragEventsToRows, attachResizeEvents, normalizeWidgetHeights, updateWidgetData, updateWidgetRows } from '../../modules/widgets';
+
 class iamDashboard extends HTMLElement {
   constructor() {
     super();
@@ -31,6 +32,43 @@ class iamDashboard extends HTMLElement {
     </div>
     `;
     this.shadowRoot.appendChild(template.content.cloneNode(true));
+  }
+
+  private loadWidgetSetting<T extends object>(
+    name: string,
+    fallback: T,
+    aliases: string[] = [],
+    normalize?: (value: T) => T
+  ): T {
+    const id = this.getAttribute('id');
+    const names = [name, ...aliases];
+    const storageKey = id === null ? null : `#${id}-${name}`;
+    const storedKeys = storageKey ? [storageKey, ...names.map(key => `${key}-${id}`)] : [];
+    const candidates = storedKeys.map(key => ({
+      raw: window.localStorage.getItem(key),
+      legacy: key !== storageKey,
+    }));
+    names.forEach(key => candidates.push({ raw: this.getAttribute(`data-${key}`), legacy: false }));
+
+    for (const { raw, legacy } of candidates) {
+      if (raw === null) continue;
+
+      let value: T;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+      if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(fallback)) continue;
+      // Older dashboard startup code could save an empty width map before finding the saved layout.
+      if (name === 'widget-widths' && Object.keys(value).length === 0) continue;
+
+      const setting = normalize ? normalize(value) : value;
+      if (legacy && storageKey) window.localStorage.setItem(storageKey, JSON.stringify(setting));
+      return setting;
+    }
+
+    return fallback;
   }
 
   connectedCallback(): void {
@@ -81,11 +119,14 @@ class iamDashboard extends HTMLElement {
 
     console.log('All widgets have valid id attributes');
     const widgetWrapper = this.shadowRoot.querySelector('.widget-wrapper') as HTMLElement;
-    const widgetOrder = JSON.parse(this.getAttribute('data-widget-order') || '[]');
-    const widgetSizes = JSON.parse(this.getAttribute('data-widget-sizes') || '{}');
-    const widgetRowsData = JSON.parse(this.getAttribute('data-widget-rows') || '[]');
-    const widgets = createWidgets(slottedItems, widgetOrder, widgetSizes);
-    const widgetRows = createWidgetRows(widgets, widgetRowsData);
+
+    const widgetOrder = this.loadWidgetSetting<string[]>('widget-order', []);
+    const widgetWidths = this.loadWidgetSetting<Record<string, string>>('widget-widths', {}, ['widget-sizes']);
+    const widgetHeights = this.loadWidgetSetting<Record<string, string | number>>('widget-heights', {}, [], normalizeWidgetHeights);
+    const widgetRowsData = this.loadWidgetSetting<string[][]>('widget-rows', []);
+
+    const widgets = createWidgets(slottedItems, widgetOrder, widgetWidths);
+    const widgetRows = createWidgetRows(widgets, widgetRowsData, widgetHeights);
 
     widgetWrapper.innerHTML = '';
 
@@ -95,9 +136,9 @@ class iamDashboard extends HTMLElement {
     attachDragEvents(this, widgetWrapper, widgets);
 
     this.addEventListener('update-widget-data', () => {
-      console.log('Update widget data event received');
-      updateWidgetData(this, widgetWrapper);
+
       updateWidgetRows(this, widgetWrapper);
+      updateWidgetData(this, widgetWrapper);
     });
     attachResizeEvents(this, widgetWrapper, widgets);
 
@@ -105,7 +146,7 @@ class iamDashboard extends HTMLElement {
   }
 
   static get observedAttributes(): Array<string> {
-    return ['data-widget-order', 'data-widget-sizes', 'data-widget-rows'];
+    return ['data-widget-order', 'data-widget-widths', 'data-widget-heights', 'data-widget-rows'];
   }
 
   attributeChangedCallback(attrName, oldVal, newVal): void {
@@ -122,20 +163,21 @@ class iamDashboard extends HTMLElement {
         }));
 
         if(this.hasAttribute('id'))
-          window.localStorage.setItem(`widget-order-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
+          window.localStorage.setItem(`#${this.getAttribute('id')}-widget-order`, JSON.stringify(JSON.parse(newVal ?? '[]')));
 
         break;
       }
-      case 'data-widget-sizes': {
-
-        window.dispatchEvent(new CustomEvent('widget-sizes-changed', {
-          detail: {
-            sizes: JSON.parse(newVal ?? '[]')
-          }
+      case 'data-widget-widths':
+      case 'data-widget-heights': {
+        const dimension = attrName === 'data-widget-widths' ? 'widths' : 'heights';
+        const parsedValues = JSON.parse(newVal);
+        const values = dimension === 'heights' ? normalizeWidgetHeights(parsedValues ?? {}) : parsedValues;
+        window.dispatchEvent(new CustomEvent(`widget-${dimension}-changed`, {
+          detail: { [dimension]: values }
         }));
 
         if(this.hasAttribute('id'))
-          window.localStorage.setItem(`widget-sizes-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
+          window.localStorage.setItem(`#${this.getAttribute('id')}-widget-${dimension}`, JSON.stringify(values));
 
         break;
       }
@@ -148,7 +190,7 @@ class iamDashboard extends HTMLElement {
         }));
 
         if(this.hasAttribute('id'))
-          window.localStorage.setItem(`widget-rows-${this.getAttribute('id')}`, JSON.stringify(JSON.parse(newVal ?? '[]')));
+          window.localStorage.setItem(`#${this.getAttribute('id')}-widget-rows`, JSON.stringify(JSON.parse(newVal ?? '[]')));
 
         break;
       }

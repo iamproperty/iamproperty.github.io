@@ -3,60 +3,109 @@
 
 .widget-wrapper {
   display: block;
-  width: calc(100% + 2rem);
-  max-width: calc(100% + 2rem);
-  padding: 0 1rem;
-  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  overflow: visible;
   margin-bottom: 2rem;
-  margin-inline: -1rem;
+  margin-inline: 0;
 }
-
 
 // #region Widgets
 
 .widget {
-  //height: 100%;
+
+  resize: both!important;
+  overflow: auto;
+
+  grid-column: auto / span var(--col-span, 4)!important;
+  min-width: 25%;
+  max-width: 100%;
+  height: var(--widget-row-preview-height, var(--widget-height, 200px));
+  max-height: 600px;
+  min-height: 200px;
+  column-gap: var(--gap, 1rem);
+  margin-bottom: var(--gap, 1rem); // Using margin bottom intentionally for spacing between widget rows while maintaining dropping functionality
+
+  > .widget-content {
+    // Keep the content scrollbar above the widget's native resize handle.
+    bottom: 0.85rem;
+  }
+
+  h2 {
+    cursor: move;
+  }
 }
 .widget-md {
-  height: 400px;
+  --widget-height: 400px;
 }
 
 .widget-lg {
-  height: 600px;
+  --widget-height: 600px;
 }
 // #endregion
 
 
 // #region widget row styles 
 
-
-.widget-row:empty {
-  min-height: 50px;
-  background-color: red;
-}
-
-
 .widget-row {
-  margin-bottom: var(--gap, 1rem);
-  outline: 1px solid red;
+  margin-bottom: 0;
   display: grid;
 }
-.widget-row > * {
-  
-  grid-column: auto / span var(--col-span, 4)!important;
-  resize: block!important;
-  overflow: auto;
 
-  min-width: 25%;
-  max-width: 100%;
-  max-height: 600px;
-  min-height: 200px;
-  margin-bottom: 0;
+.widget-wrapper[data-interacting='true'] .widget-row {
+  position: relative;
+  isolation: isolate;
+}
 
-  gap: var(--gap, 1rem);
+.widget-wrapper[data-interacting='true'] .widget-row::before {
+  // The repeat includes a gutter. The content box clips the last gutter at the row edge.
+  --widget-column-step: calc((100% + var(--gap, 1rem)) / 12);
+  --widget-column-width: calc(var(--widget-column-step) - var(--gap, 1rem));
 
-  &[data-resizing="true"] {
-    resize: both!important;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--colour-light) 50%, transparent) 0 var(--widget-column-width),
+    transparent var(--widget-column-width) var(--widget-column-step)
+  );
+  background-origin: content-box;
+  background-clip: content-box;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: widget-guide-fade-in 160ms ease-out;
+  }
+}
+
+@keyframes widget-guide-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.widget-row:empty {
+
+  margin-bottom: 0!important;
+  min-height: 1rem;
+}
+
+.widget-row:has(+ .widget-row:empty) {
+  margin-bottom: 0!important;
+}
+.widget-wrapper .widget-row:empty:first-child {
+  margin-top: -1rem!important;
+}
+
+.widget-wrapper[data-interacting='true'] .widget-row:empty {
+
+  background-color: var(--colour-light);
+
+  &:before {
+    display: none;
   }
 }
 

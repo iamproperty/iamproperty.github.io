@@ -2036,12 +2036,12 @@ const routes: Array<any> = [
         component: () => import('./views/prototypes/one-platform-hub/product.vue'),
       },
       {
-        path: 'dashboard',
-        name: 'Standalone Dashboard',
+        path: 'valpal',
+        name: 'Val pal Dashboard',
         meta: {
-          title: 'Standalone Dashboard | iamkey',
+          title: 'Val pal Dashboard | iamkey',
         },
-        component: () => import('./views/prototypes/dashboard/Index.vue'),
+        component: () => import('./views/prototypes/valpal/Index.vue'),
       },
     ],
   },
