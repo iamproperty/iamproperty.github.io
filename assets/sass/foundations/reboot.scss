@@ -50,28 +50,28 @@
     @media (min-width: #{em(1680)}) {
       //font-size: 131.25%;
 
-      &:has(.enable-lg-breakpoint) {
+      //&:has(.enable-lg-breakpoint) {
         --root-fs-px: 1920;
         font-size: #{calc(calc(16 / var(--root-fs-px)) * 100vw)};
-      }
+      //}
     }
 
     @media screen and (min-width: 120em) {
       /*  1920 */
-      &:is(:has(.nav--large), :has(.enable-lg-breakpoint)) {
+      //&:is(:has(.nav--large), :has(.enable-lg-breakpoint)) {
         --root-fs-px: 1920;
         font-size: #{calc(calc(16 / var(--root-fs-px)) * 100vw)};
         //font-size: 100%;
-      }
+      //}
     }
 
     @media screen and (min-width: 132em) { /* 1920 + 10% */
       /*  1920 */
-      &:is(:has(.nav--large), :has(.enable-lg-breakpoint)) {
+      //&:is(:has(.nav--large), :has(.enable-lg-breakpoint)) {
         //--root-fs-px: 1920;
         //font-size: #{calc(calc(16 / var(--root-fs-px)) * 100vw)};
         font-size: 110%;
-      }
+      //}
     }
 
 
