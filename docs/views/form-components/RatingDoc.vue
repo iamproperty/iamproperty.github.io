@@ -134,14 +134,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>.rating--sm</th>
-              <td>Reduces the size of the rating field</td>
-            </tr>
-            <tr>
-              <th>.rating--lg</th>
-              <td>Increases the size of the rating field</td>
-            </tr>
-            <tr>
               <th>.colour-{i}</th>
               <td>Changes the colour of the rating field</td>
             </tr>

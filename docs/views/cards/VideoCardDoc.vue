@@ -246,35 +246,6 @@
           </tbody>
         </table>
       </template>
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>image</th>
-              <td>The image located in the card head</td>
-            </tr>
-            <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
-            </tr>
-            <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #vars>
         <table>
           <thead>

@@ -41,7 +41,7 @@
 
     <p class="note"><strong>Note:</strong> The ajax table can be used to mimic the default table but with ajax support by not applying features used in the advanced table. i.e. sorting, filtering, and column management.</p>
 
-    <TableIntegration></TableIntegration>
+    <TableIntegration componentType="table-ajax"></TableIntegration>
     <Versions pdf="/pdfs/table.pdf">
       <table>
         <thead>

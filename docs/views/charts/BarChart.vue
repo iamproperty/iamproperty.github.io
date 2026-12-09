@@ -552,47 +552,6 @@
         <p>A tooltip can be added to the xaxis label by giving it a title attribute.</p>
       </template>
 
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>.chart--horizontal</th>
-              <td>Changes the direction from vertical to horizontal</td>
-            </tr>
-            <tr>
-              <th>.chart--display-data</th>
-              <td>displays the the values of the bars either just above them or too the right</td>
-            </tr>
-            <tr>
-              <th>.chart--fit-content</th>
-              <td>
-                This class prevents the vertical bar charts from becoming fully responsive and give the bars a set size.
-                This maintains the aspect ratio of the horizontal chart by keep them a similiar size. This class should
-                only be used for charts with small number of bars and has enough space to display all the data even in a
-                mobile view. For vertical bar charts with 10 or less bars this class is automatically added.
-              </td>
-            </tr>
-            <tr>
-              <th>.chart--success</th>
-              <td>Changes the colour of all the bars to the global success colour.</td>
-            </tr>
-            <tr>
-              <th>.chart--wraning</th>
-              <td>Changes the colour of all the bars to the global warning colour.</td>
-            </tr>
-            <tr>
-              <th>.chart--danger</th>
-              <td>Changes the colour of all the bars to the global danger colour.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
       <template #parts>
         <table>
           <thead>
@@ -603,41 +562,10 @@
           </thead>
           <tbody>
             <tr>
-              <th>outer</th>
-              <td>
-                This is the first parent div inside of the shadow dom and contains all of the chart items including key,
-                y axis, x axis and the chart itself.
-              </td>
-            </tr>
-            <tr>
               <th>wrapper</th>
               <td>
                 This div is used to create a responsive aspect ratio for the chart when there is more than 10 bars.
               </td>
-            </tr>
-            <tr>
-              <th>chart</th>
-              <td>Another warpper layour which holds the chart table and the guidelines.</td>
-            </tr>
-            <tr>
-              <th>chart-key</th>
-              <td>A collection of checkboxes which are used to show or hide datasets.</td>
-            </tr>
-            <tr>
-              <th>key</th>
-              <td>The button like label for the checkbox used to show or hide the dataset.</td>
-            </tr>
-            <tr>
-              <th>zaxis</th>
-              <td>The whole of the z axis.</td>
-            </tr>
-            <tr>
-              <th>axis-label</th>
-              <td>The x axis has been split out into different x-axis labels.</td>
-            </tr>
-            <tr>
-              <th>guidelines</th>
-              <td>The lines that go across the chart</td>
             </tr>
             <tr>
               <th>spacer</th>
@@ -645,18 +573,6 @@
                 This is used to create extra space at the bottom via javascript which looks at the absolutely position
                 x-axis labels and decides how much space needs to be created.
               </td>
-            </tr>
-            <tr>
-              <th>group</th>
-              <td>The row/coloumn containing either one bar or more.</td>
-            </tr>
-            <tr>
-              <th>value</th>
-              <td>In the case of the Bar chart this will be the actual bar displayed.</td>
-            </tr>
-            <tr>
-              <th>tooltip & tooltip__ontent</th>
-              <td>When a title is added to the first cell of a row a tooltip is created.</td>
             </tr>
             <tr>
               <th>popover</th>

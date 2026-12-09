@@ -38,7 +38,7 @@
       be overwritten. So if any fallback text is still present then the component is not working correctly.
     </p>
 
-    <Integration component="search" componentName="search">
+    <Integration component="content" componentName="iam-content">
       <template #web-component>
         <pre><code>{{`<Content :data-url="http://www.domain.com">
         <h2>Default content</h2>

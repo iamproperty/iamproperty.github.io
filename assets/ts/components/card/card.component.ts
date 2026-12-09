@@ -1,6 +1,7 @@
 import { trackComponent } from '../_global';
 import { cardHTML, setupCard } from '../../modules/card.module';
 import iamMenu from '../menu/menu.component';
+import { cardAttributes } from './card.attributes';
 
 type CardSelectionDetail = {
   'Card value': string;
@@ -182,7 +183,7 @@ class iamCard extends HTMLElement {
   }
 
   static get observedAttributes(): string[] {
-    return ['data-image'];
+    return cardAttributes.filter((attribute) => 'onChange' in attribute).map((attribute) => attribute.name);
   }
 
   attributeChangedCallback(attrName: string, oldVal: string | null, newVal: string | null): void {

@@ -1,6 +1,7 @@
 <script setup>
   import Tabs from '@/components/Tabs/Tabs.vue';
   import Header from '@/components/Header/Header.vue';
+  import Integration from '../Integration.vue';
 
   const htmlUsage = `<header class="header">
   <div class="container">
@@ -55,5 +56,6 @@
         <summary><h2>Vue component</h2></summary>
       </details>
     </Tabs>
+    <Integration component="header" />
   </main>
 </template>

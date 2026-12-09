@@ -16,6 +16,7 @@ Read this file first, then use the deeper guides in `readme/AI_REPO_GUIDE.md`, `
   - Sass: `assets/sass/**/*.scss`
   - Vue package components: `src/components/**` and `src/foundations/**`
   - Docs app pages and examples: `docs/views/**`, `docs/routes.ts`, `docs/main.ts`
+- When working on a component or its integration docs, check for an adjacent `<component>.attributes.ts` file, such as [card.attributes.ts](assets/ts/components/card/card.attributes.ts). If it exists, consult it for supported attributes, accepted values, and which attributes are watched. Update it when changing the attribute API so the component and integration docs stay aligned.
 - Do not hand-edit minified or compiled files unless the user explicitly asks. Regenerate them with the relevant npm script.
 - Treat `assets/css`, `assets/js`, `public/assets`, and `dist` as generated or packaged output. They may be committed, but source changes should start elsewhere.
 - `components.json` controls the Rollup web component bundle list. Update it when adding/removing web components. Do not casually reorder or dedupe it.
@@ -35,6 +36,9 @@ npm run build
 
 - `npm run dev` copies assets, deletes old assets, compiles Sass/TS/JS, then starts Vite plus file watchers.
 - `npm run compile` runs Sass, TypeScript, and Rollup compilation for the static/web component assets.
+- `npm run gen:attributes` refreshes adjacent attribute files for all web components. Review the generated entries against the component and its docs. Move an entry outside the generated block before editing it by hand. `npm run gen:attributes -- --check` reports pending updates without writing files.
+- The generator refreshes the `classes` list on the `class` attribute from Sass selectors and component code. Each class has a `name` and `description`. Fill in the description for newly detected classes. Regeneration preserves descriptions for classes still in use.
+- The same command refreshes the `<component>Parts` export for exposed CSS parts in component templates and shared modules. Check the associated Sass when describing each part. Fill in the `description` for new parts. Regeneration preserves descriptions for parts still in use.
 - `npm run test` runs the custom TypeScript test runner in `local_modules/test.cjs`.
 - `npm run lint` checks `assets/ts/scripts.ts`, component TypeScript, and module TypeScript.
 - `npm run build:docs` builds the documentation site.

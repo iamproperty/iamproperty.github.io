@@ -146,7 +146,7 @@
       </MultiStepModal>
     <!-- #endregion -->
 
-    <Integration component="multi-Step" componentName="iam-multi-step">
+    <Integration component="multi-step-modal" componentName="iam-multi-step-modal">
       <template #web-component>
         <pre><code>{{`<dialog><iam-multi-step-modal><form>
   <span class="h3">Multi-step modal title</span>

@@ -2,6 +2,7 @@
   import Tabs from '@/components/Tabs/Tabs.vue';
   import Tab from '@/components/Tabs/Tab.vue';
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/type-header.png';
   import Table from '@/components/Table/Table.vue';
   import Pagination from '@/components/Pagination/Pagination.vue';
@@ -838,6 +839,7 @@
         </details>-->
       </Tabs>
     </div>
+    <Integration component="pagination" />
     <div class="bg-light version-control">
       <div class="container">
         <table>

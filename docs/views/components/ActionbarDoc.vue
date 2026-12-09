@@ -1247,10 +1247,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>actionbar</th>
-              <td>A wrapper div</td>
-            </tr>
-            <tr>
               <th>selected</th>
               <td>The div shown when the selected checkbox</td>
             </tr>
@@ -1269,18 +1265,6 @@
               <td>Cloes the searchber</td>
             </tr>
 
-            <tr>
-              <th>search</th>
-              <td>Wrapper for the search input and nutton</td>
-            </tr>
-            <tr>
-              <th>search-btn</th>
-              <td>Button to dispatch the search event</td>
-            </tr>
-            <tr>
-              <th>search-input</th>
-              <td>The input that contains the search value</td>
-            </tr>
             <tr>
               <th>filter-columns</th>
               <td>The input that contains the search value</td>

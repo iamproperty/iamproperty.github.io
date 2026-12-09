@@ -337,39 +337,6 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>container</th>
-              <td>Overall container</td>
-            </tr>
-            <tr>
-              <th>side-menu</th>
-              <td>Side menu wrapper</td>
-            </tr>
-            <tr>
-              <th>side-menu-content</th>
-              <td>Inner side menu (the wrapper for the links and other slotted elements)</td>
-            </tr>
-            <tr>
-              <th>btn</th>
-              <td>Button (with padlock / arrow) which toggles the side menu</td>
-            </tr>
-            <tr>
-              <th>main-content</th>
-              <td>Full area for any non-slotted elements</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #vars>
         <p>None of note</p>
       </template>

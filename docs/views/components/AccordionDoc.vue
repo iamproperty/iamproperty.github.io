@@ -195,26 +195,6 @@
         </table>
       </template>
 
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>accordion-keep-open</th>
-              <td>
-                Adding a class of accordion-keep-open to the accordion will stop the items from closing when another one
-                is opened.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #criteria>
         <ul>
           <li>Each accordion item should show the correct accordion title and accordion content</li>

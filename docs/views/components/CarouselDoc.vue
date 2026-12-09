@@ -386,14 +386,6 @@
               <th>prev</th>
               <td>The previous button</td>
             </tr>
-            <tr>
-              <th>controls</th>
-              <td>The div containing the pips which are generated via the code</td>
-            </tr>
-            <tr>
-              <th>progress</th>
-              <td>The div containing the slider</td>
-            </tr>
           </tbody>
         </table>
       </template>

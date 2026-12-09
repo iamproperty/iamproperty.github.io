@@ -1,0 +1,86 @@
+/** Attribute reference for this component. */
+export const tableBasicAttributes = [
+  {
+    name: 'class',
+    type: 'String',
+    description: 'Modify the visual look of the component.',
+    classes: [
+      { name: 'mh-lg', description: 'Applies a large maximum height to the table.' },
+      { name: 'mh-md', description: 'Applies a medium maximum height to the table.' },
+      { name: 'mh-sm', description: 'Applies a small maximum height to the table.' },
+      { name: 'table--fullwidth', description: 'Keeps the table in its full-width layout at narrow viewport widths.' },
+    ],
+  },
+  {
+    name: 'css',
+    type: 'String',
+    description: "URL of an additional stylesheet imported into the component's shadow DOM.",
+  },
+  {
+    name: 'data-ajax',
+    type: 'String',
+    description: "URL used for Ajax requests from the table's filter form.",
+  },
+  {
+    name: 'data-filterby',
+    type: 'String',
+    description: 'ID of the external form that provides table filters.',
+  },
+  {
+    name: 'data-increment',
+    type: 'String',
+    description: "Sets the increment used to build the table's items-per-page choices.",
+  },
+  {
+    name: 'data-item-count',
+    type: 'Presence',
+    description: 'Shows the item count in the table pagination.',
+  },
+  {
+    name: 'data-loading',
+    type: 'Presence',
+    description: 'Passes the loading state to the table pagination controls.',
+  },
+  {
+    name: 'data-no-scroll',
+    type: 'Presence',
+    description: 'Prevents the table from scrolling back to the top after an update.',
+  },
+  {
+    name: 'data-page',
+    type: 'String',
+    description: 'Sets the current page of table results.',
+  },
+  {
+    name: 'data-page-jump',
+    type: 'Presence',
+    description: 'Adds a control for jumping directly to a page.',
+  },
+  {
+    name: 'data-per-page',
+    type: 'Presence',
+    description: 'Adds a control for choosing how many items appear per page.',
+  },
+  {
+    name: 'data-show',
+    type: 'String',
+    description: 'Sets how many table rows are shown per page.',
+  },
+  {
+    name: 'data-submit',
+    type: 'Presence',
+    description: 'Submits the attached filter form when table actions such as pagination or sorting change it.',
+  },
+  {
+    name: 'data-total',
+    type: 'String',
+    description: "Sets the total row count used by the table's pagination.",
+  },
+] as const;
+
+export const tableBasicParts = [
+  { name: 'container', description: 'Outer layout that groups the table, applied filters and pagination.' },
+  { name: 'filters', description: 'Container for the applied filter controls above the table.' },
+  { name: 'pagination', description: 'Default pagination element inside the pagination slot.' },
+  { name: 'wrapper', description: 'Scrollable wrapper surrounding the slotted table.' },
+] as const;

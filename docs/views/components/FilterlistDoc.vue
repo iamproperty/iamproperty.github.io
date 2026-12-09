@@ -1,6 +1,7 @@
 <script setup>
   import Tabs from '@/components/Tabs/Tabs.vue';
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/type-header.png';
   import Filterlist from '@/components/Filterlist/Filterlist.vue';
 
@@ -80,6 +81,7 @@
         </details>
       </Tabs>
     </div>
+    <Integration component="filterlist" />
     <div class="bg-light version-control">
       <div class="container">
         <table>

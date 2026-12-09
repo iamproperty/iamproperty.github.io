@@ -197,30 +197,9 @@
               <th>.colour-{var}</th>
               <td>To create the status card look a clour needs to be defined via a colour class.</td>
             </tr>
-            <tr>
-              <th>.card--flag</th>
-              <td>Adds a flag to the right hand corner of the flag</td>
-            </tr>
           </tbody>
         </table>
       </template>
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #vars>
         <table>
           <thead>

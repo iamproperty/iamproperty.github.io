@@ -951,40 +951,12 @@
           </thead>
           <tbody>
             <tr>
-              <th>.hide-podium</th>
-              <td>Hides the podium</td>
-            </tr>
-            <tr>
-              <th>.hide-leaderboard</th>
-              <td>Hides the leaderboard</td>
-            </tr>
-            <tr>
               <th>.hide-gold</th>
               <td>Hides the gold medal in the leaderboard for first place</td>
             </tr>
             <tr>
-              <th>.leaderboard-scroll</th>
-              <td>Adds a scroll bar to the leaderboard</td>
-            </tr>
-            <tr>
-              <th>.stick-highlighted</th>
-              <td>When added, if a highlighted item is about to go out of view in a scrollable ranking list, it will stick to the top of the list</td>
-            </tr>
-            <tr>
               <th>.hide-position (on a ranking row)</th>
               <td>Hides the numerical or medal position for that item</td>
-            </tr>
-            <tr>
-              <th>.hide-progress</th>
-              <td>Hides the progress bar of each item in the leaderboard</td>
-            </tr>
-            <tr>
-              <th>.hide-value</th>
-              <td>Hides the value of each item in the leaderboard</td>
-            </tr>
-            <tr>
-              <th>.hide-value</th>
-              <td>Hides the value of each item in the leaderboard</td>
             </tr>
           </tbody>
         </table>
@@ -1010,35 +982,8 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>wrapper</th>
-              <td>A container div</td>
-            </tr>
-            <tr>
-              <th>rank</th>
-              <td>Div containing the medal and trophy svg's</td>
-            </tr>
-            <tr>
-              <th>base</th>
-              <td>Div containing the base svg's</td>
-            </tr>
-            <tr>
-              <th>leaderboard</th>
-              <td>A wrapper around the leaderboard table</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
+    <Integration component="rankings" heading="Rankings integration" />
     <Versions pdf="/pdfs/ranking-component.pdf">
       <table>
         <thead>

@@ -158,7 +158,7 @@
       </div>
     </div>
 
-    <Integration component="FilterCard" componentName="iam-filter-card">
+    <Integration component="record-card" componentName="iam-record-card">
       <template #web-component>
         <pre><code>{{`<a href="/"><iam-record-card data-avatar="cardImg.png">
               <span slot="badges" class="badge">Sales</span>
@@ -237,35 +237,6 @@
             <tr>
               <th>badges</th>
               <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>image</th>
-              <td>The image located in the card head</td>
-            </tr>
-            <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
             </tr>
             <tr>
               <th>footer</th>

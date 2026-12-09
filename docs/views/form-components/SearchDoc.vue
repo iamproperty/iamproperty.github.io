@@ -289,10 +289,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>.search--stylised</th>
-              <td>Turns the search component into the stylised varient.</td>
-            </tr>
-            <tr>
               <th>.input--sm</th>
               <td>Add class straight to the input element. This will reduce the size of the input field.</td>
             </tr>

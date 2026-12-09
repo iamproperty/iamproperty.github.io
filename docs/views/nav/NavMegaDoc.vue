@@ -610,10 +610,6 @@
               <td>will change the background of the navbar without chaning the menu background.</td>
             </tr>
             <tr>
-              <th>.nav-sticky</th>
-              <td>will add etxra styling to make the navbar stick to the top of the page</td>
-            </tr>
-            <tr>
               <th>.nav-xs-sticky</th>
               <td>will add etxra styling to make the navbar stick to the top of the page BUT only on the mobile view.</td>
             </tr>

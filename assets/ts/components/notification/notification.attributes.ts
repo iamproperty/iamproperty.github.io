@@ -1,0 +1,49 @@
+/** Attribute reference for this component. */
+export const notificationAttributes = [
+  {
+    name: 'class',
+    type: 'String',
+    description: 'Modify the visual look of the component.',
+    classes: [
+      { name: 'bg-danger', description: 'Uses the danger background colour.' },
+      { name: 'bg-white', description: 'Uses the white background.' },
+      {
+        name: 'colour-*',
+        description: 'Uses a design system colour class, such as colour-danger, to set the component accent.',
+      },
+      { name: 'notification--no-bg', description: 'Removes the notification background and shadow.' },
+      { name: 'notification--no-icon', description: 'Hides the notification status icon.' },
+    ],
+  },
+  {
+    name: 'data-css',
+    type: 'String',
+    description: "Additional CSS rules inserted into the notification's shadow stylesheet.",
+  },
+  {
+    name: 'data-dismiss',
+    type: 'String',
+    description: 'Adds a dismiss control to the notification.',
+    onChange: 'Adds or removes the dismiss control as the attribute is set or removed.',
+  },
+  {
+    name: 'data-status',
+    type: 'String',
+    description: "Sets the notification's status styling, such as info or danger.",
+    onChange: 'Refreshes the notification colour and icon.',
+  },
+  {
+    name: 'data-timeout',
+    type: 'String',
+    description: 'Time in milliseconds before the notification closes automatically. The timer pauses on hover.',
+  },
+  {
+    name: 'data-type',
+    type: 'String',
+    description: 'Selects the notification variant, such as alert or toast.',
+  },
+] as const;
+
+export const notificationParts = [
+  { name: 'dismiss-btn', description: 'Close button on a dismissible notification.' },
+] as const;

@@ -179,26 +179,6 @@
         </table>
       </template>
 
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>reverse-items</th>
-              <td>
-                Visually reverses the order of the milestone items in the group so that the last item in the list is
-                first
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #parts>
         <table>
           <thead>

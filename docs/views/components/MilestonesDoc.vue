@@ -300,31 +300,6 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>milestone-wrap</th>
-              <td>The wrapper around all of the milestone content.</td>
-            </tr>
-            <tr>
-              <th>milestone-intro</th>
-              <td>The wrapper around intro content: the title and summary of the milestone.</td>
-            </tr>
-            <tr>
-              <th>milestone-task-wrap</th>
-              <td>The wrapper for tasks that are added to the milestone.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #classes>
         <table>
           <thead>

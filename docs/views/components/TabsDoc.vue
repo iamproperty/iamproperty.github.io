@@ -466,46 +466,6 @@
                 selected, instead of an underline.
               </td>
             </tr>
-            <tr>
-              <th>tabs--dropdown</th>
-              <td>
-                When this class is added to the component, when viewing the tabbed area on a mobile or tablet device, a
-                dropdown will show with the tab options instead of the actual tabs.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>tabs</th>
-              <td>The wrapper around all of the tabs and their content</td>
-            </tr>
-            <tr>
-              <th>wrapper</th>
-              <td>The div which contains the tab links</td>
-            </tr>
-            <tr>
-              <th>tab-links</th>
-              <td>The inner wrapper for the div with horizontally scrolls when necessary.</td>
-            </tr>
-            <tr>
-              <th>next-button</th>
-              <td>The next button used in conjunction with the tabs--guided class.</td>
-            </tr>
-            <tr>
-              <th>tab-link</th>
-              <td>The individual button elements to trigger tabs.</td>
-            </tr>
           </tbody>
         </table>
       </template>

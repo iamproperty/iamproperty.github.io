@@ -1,24 +1,53 @@
 <script setup>
   import Tabs from '@/components/Tabs/Tabs.vue';
-  import { useSlots } from 'vue';
+  import { computed, useSlots } from 'vue';
 
+  const componentAttributeFiles = import.meta.glob('../../assets/ts/components/*/*.attributes.ts', { eager: true });
   const slots = useSlots();
-  const props = defineProps(['component', 'componentName']);
+  const props = defineProps({
+    component: String,
+    componentName: String,
+    attributes: Array,
+    heading: String,
+  });
+  const component = computed(() => props.component?.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase());
+  const componentReference = computed(() => {
+    const name = component.value;
+    return componentAttributeFiles[`../../assets/ts/components/${name}/${name}.attributes.ts`];
+  });
+  const exportPrefix = computed(() => component.value?.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()));
+  const attributeReference = computed(
+    () => props.attributes ?? componentReference.value?.[`${exportPrefix.value}Attributes`] ?? []
+  );
+  const parts = computed(() => componentReference.value?.[`${exportPrefix.value}Parts`] ?? []);
+  const attributes = computed(() => attributeReference.value.filter((attribute) => attribute.name !== 'class'));
+  const classOptions = computed(
+    () => attributeReference.value.find((attribute) => attribute.name === 'class')?.classes ?? []
+  );
+  const watchedAttributes = computed(() => attributes.value.filter((attribute) => attribute.onChange));
 
-  const showInstall = slots['install'] || slots['web-component'] || slots['vue-component'] || slots['html-element'] ? true : false;
+  const showInstall =
+    slots['install'] || slots['web-component'] || slots['vue-component'] || slots['html-element'] ? true : false;
   const showLayout = slots['slots'] ? true : false;
-  const showModify = slots['attr'] ? true : false;
-  const showStyle = slots['classes'] || slots['parts'] || slots['vars'] ? true : false;
-  const showExtend =
-    slots['dispatched-events'] || slots['event-listeners'] || slots['watched-attrs'] || slots['observers']
-      ? true
-      : false;
+  const showModify = computed(() => Boolean(slots['attr'] || attributes.value.length));
+  const showClasses = computed(() => Boolean(classOptions.value.length || slots['classes']));
+  const showParts = computed(() => Boolean(parts.value.length || slots['parts']));
+  const showStyle = computed(() => Boolean(showClasses.value || showParts.value || slots['vars']));
+  const showExtend = computed(() =>
+    Boolean(
+      slots['dispatched-events'] ||
+      slots['event-listeners'] ||
+      slots['watched-attrs'] ||
+      slots['observers'] ||
+      watchedAttributes.value.length
+    )
+  );
   const showTest = true;
   const showTrack = slots['data-layer'] ? true : false;
 </script>
 
 <template>
-  <h2 class="pb-0 pt-5">Integration</h2>
+  <h2 class="pb-0 pt-5">{{ heading || 'Integration' }}</h2>
   <Tabs class="container">
     <details v-if="slots['details']">
       <summary><h3>Details</h3></summary>
@@ -35,10 +64,10 @@
       <pre
         class="mb-5"
         v-if="slots['web-component']"
-      ><code>import('../node_modules/@iamproperty/components/assets/js/components/{{ props.component }}/{{ props.component }}.component.min').then(module => { // Might need to update the path
+      ><code>import('../node_modules/@iamproperty/components/assets/js/components/{{ component }}/{{ component }}.component.min').then(module => { // Might need to update the path
 
-  if (!window.customElements.get(`iam-{{ props.component }}`))
-    window.customElements.define(`iam-{{ props.component }}`, module.default);
+  if (!window.customElements.get(`iam-{{ component }}`))
+    window.customElements.define(`iam-{{ component }}`, module.default);
 
 }).catch((err) => {
   console.log(err.message);
@@ -69,23 +98,96 @@
     <details v-if="showModify">
       <summary><h3>Modify</h3></summary>
 
-      <h4 v-if="slots['attr']">Attributes</h4>
-      <slot name="attr"></slot>
+      <h4>Attributes</h4>
+      <template v-if="attributes.length">
+        <p v-if="attributes.some((attribute) => !attribute.description)">
+          Entries without notes were detected in the component source. Their defaults and usage may need confirmation.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Attribute</th>
+              <th scope="col">Default</th>
+              <th scope="col">Type</th>
+              <th scope="col">Required</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="attribute in attributes" :key="attribute.name">
+              <th scope="row">
+                <code>{{ attribute.name }}</code>
+              </th>
+              <td>{{ attribute.defaultValue ?? '-' }}</td>
+              <td>{{ attribute.type }}</td>
+              <td>{{ attribute.required == null ? '-' : attribute.required ? 'Yes' : 'No' }}</td>
+              <td>{{ attribute.description || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+      <details v-if="attributes.length && slots['attr']">
+        <summary>Additional attribute guidance</summary>
+        <slot name="attr"></slot>
+      </details>
+      <slot v-else name="attr"></slot>
     </details>
     <details v-if="showStyle">
       <summary><h3>Style</h3></summary>
 
-      <h4 v-if="slots['classes']">Classes</h4>
-      <slot name="classes"></slot>
-      <small v-if="slots['classes']" class="d-block -pb-5">Classes should be added directly to the component.</small>
+      <template v-if="showClasses">
+        <h4>Classes</h4>
+        <table v-if="classOptions.length">
+          <thead>
+            <tr>
+              <th scope="col">Class</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="classOption in classOptions" :key="classOption.name">
+              <th scope="row">
+                <code>{{ classOption.name }}</code>
+              </th>
+              <td>{{ classOption.description || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <details v-if="classOptions.length && slots['classes']">
+          <summary>Additional class guidance</summary>
+          <slot name="classes"></slot>
+        </details>
+        <slot v-else name="classes"></slot>
+        <small class="d-block -pb-5">Classes should be added directly to the component.</small>
+      </template>
 
-      <h4 v-if="slots['parts']">Parts</h4>
-      <slot name="parts"></slot>
-
-      <small v-if="slots['vars']" class="d-block pb-5"
-        >*Parts can be targeted in the pages CSS be using a selector like `iam-card::part(body)` with the part name
-        being passed into the part function.</small
-      >
+      <template v-if="showParts">
+        <h4>Parts</h4>
+        <table v-if="parts.length">
+          <thead>
+            <tr>
+              <th scope="col">Part</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="part in parts" :key="part.name">
+              <th scope="row">
+                <code>{{ part.name }}</code>
+              </th>
+              <td>{{ part.description || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <details v-if="parts.length && slots['parts']">
+          <summary>Additional part guidance</summary>
+          <slot name="parts"></slot>
+        </details>
+        <slot v-else name="parts"></slot>
+        <small class="d-block pb-5">
+          Style an exposed part with a selector such as <code>iam-card::part(body)</code>.
+        </small>
+      </template>
 
       <h4 v-if="slots['vars']">Notable CSS Variables</h4>
 
@@ -117,8 +219,32 @@
         ></small
       >
 
-      <h4 v-if="slots['watched-attrs']">Watched Attributes</h4>
-      <slot name="watched-attrs"></slot>
+      <template v-if="slots['watched-attrs'] || watchedAttributes.length">
+        <h4>Watched Attributes</h4>
+        <table v-if="watchedAttributes.length">
+          <thead>
+            <tr>
+              <th scope="col">Attribute</th>
+              <th scope="col">Type</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="attribute in watchedAttributes" :key="attribute.name">
+              <th scope="row">
+                <code>{{ attribute.name }}</code>
+              </th>
+              <td>{{ attribute.type }}</td>
+              <td>{{ attribute.onChange }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <details v-if="watchedAttributes.length && slots['watched-attrs']">
+          <summary>Additional guidance for watched attributes</summary>
+          <slot name="watched-attrs"></slot>
+        </details>
+        <slot v-else name="watched-attrs"></slot>
+      </template>
 
       <h4 v-if="slots['observers']">Mutation observers</h4>
       <slot name="observers"></slot>
@@ -188,7 +314,8 @@
 </template>
 
 <style scoped>
-  tr > th:first-child {
+  tr > th:first-child,
+  :slotted(table) tr > th:first-child {
     white-space: nowrap;
   }
 </style>

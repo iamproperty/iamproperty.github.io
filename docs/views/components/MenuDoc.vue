@@ -688,45 +688,8 @@
           </thead>
           <tbody>
             <tr>
-              <th>.menu-sm</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu-md</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu-lg</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu--height-sm</th>
-              <td>Sets a height on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu--height-lg</th>
-              <td>Sets a height on the menu</td>
-            </tr>
-            <tr>
               <th>.selectable (on the button)</th>
               <td>Allows for the button to have a selected class when clicked</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>inner</th>
-              <td>A container div</td>
             </tr>
           </tbody>
         </table>

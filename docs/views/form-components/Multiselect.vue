@@ -1,5 +1,6 @@
 <script setup>
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/type-header.png';
   import Tabs from '@/components/Tabs/Tabs.vue';
 
@@ -118,6 +119,7 @@
       </details>
     </Tabs>
 
+    <Integration component="multiselect" />
     <div class="bg-light version-control mt-5">
       <div class="container">
         <table>

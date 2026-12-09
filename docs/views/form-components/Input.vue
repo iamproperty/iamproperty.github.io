@@ -113,7 +113,7 @@
       </label>
     </div>
 
-    <Integration component="fileupload" componentName="iam-fileupload">
+    <Integration component="input" componentName="iam-input">
       <template #web-component>
         <pre><code>{{`<iam-input><input type="text" name="input" /></iam-input>`}}</code></pre>
       </template>
@@ -228,30 +228,6 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>wrapper</th>
-              <td>The span which contains the label for the component e.g., Upload file</td>
-            </tr>
-            <tr>
-              <th>prefix</th>
-              <td>The button which prompts the system file explorer to open</td>
-            </tr>
-            <tr>
-              <th>suffix</th>
-              <td>The div which houses an item per file that has been selected.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
   </main>
 </template>

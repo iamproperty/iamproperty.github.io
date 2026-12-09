@@ -3,7 +3,6 @@
 
   import Integration from '../Integration.vue';
   import Versions from '../Versions.vue';
-  import TrackEvents from '../TrackEvents.vue';
 
   import DSHeader from '../DSHeader.vue';
   import headerImg from '../../img/cards-header.png';
@@ -408,116 +407,90 @@
     </div>
 
     <Integration component="card" componentName="iam-card">
+      <template #details>
+        <p>
+          For a card with a single destination, wrap it in a link. For a card with separate controls, put the main link
+          in <code>slot="primary-action"</code> and use <code>secondary</code> or <code>btns</code>
+          for the other actions. Give each link and button a clear accessible name.
+        </p>
+      </template>
       <template #web-component>
-        <pre><code>{{`<a href="/url"><iam-card :data-image="cardImg"> 
-  Speed up sales success <span>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.</span>
-</iam-card></a>`}}</code></pre>
+        <pre><code>{{ `<a href="/client-onboarding">
+  <iam-card data-image="/images/client-onboarding.jpg">
+    Client onboarding
+    <span>Collect client details and track onboarding progress.</span>
+  </iam-card>
+</a>` }}</code></pre>
       </template>
       <template #vue-component>
-        <pre><code>{{`<script setup>import Card from '@/components/Card/Card.vue</script>
-        
-<a href="/url"><Card :data-image="cardImg">
-  Speed up sales success <span>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.</span>
-</Card></a>
-`}}</code></pre>
-      </template>
+        <pre><code>{{ `<script setup>
+import Card from '@/components/Card/Card.vue';
+</script>
 
-      <template #attr>
-        <table>
-          <thead>
-            <tr>
-              <th>Attributes</th>
-              <th>Default</th>
-              <th>Options/Type</th>
-              <th>Required</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>data-img</th>
-              <td>-</td>
-              <td>String (file location)</td>
-              <td>No</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
+<template>
+  <Card data-total="99">
+    Properties
+    <a href="/properties" slot="primary-action">View properties</a>
+    <a href="/properties/new" slot="secondary"
+       class="btn btn-compact btn-secondary fa-plus" title="Add property">
+      Add property
+    </a>
+  </Card>
+</template>` }}</code></pre>
       </template>
 
       <template #slots>
         <table>
           <thead>
             <tr>
-              <th>Part</th>
+              <th>Slot</th>
               <th>Notes</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th>Default (body)</th>
-              <td>The default slot adds content to the body of the card.</td>
+              <td>Card title and optional supporting text.</td>
             </tr>
             <tr>
               <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
+              <td>Custom header content. Use this for an image that needs meaningful alternative text.</td>
             </tr>
             <tr>
               <th>badges</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
+              <td>One or more badges near the top of the card.</td>
+            </tr>
+            <tr>
+              <th>checkbox</th>
+              <td>A labelled checkbox for selecting the card.</td>
+            </tr>
+            <tr>
+              <th>total-icon</th>
+              <td>An icon beneath the body content when <code>data-total</code> is omitted.</td>
+            </tr>
+            <tr>
+              <th>details</th>
+              <td>Additional content between the body and footer.</td>
             </tr>
             <tr>
               <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>.card--article</th>
-              <td>Transforms the card into an article-style layout.</td>
+              <td>Supplementary content at the bottom of the card.</td>
             </tr>
             <tr>
-              <th>.colour-{var}</th>
-              <td>To create the status card look a clour needs to be defined via a colour class.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
+              <th>primary-action</th>
+              <td>A link or button that covers the card and provides its main action.</td>
             </tr>
             <tr>
-              <th>image</th>
-              <td>The image located in the card head</td>
+              <th>secondary</th>
+              <td>A separate visible action in the top-right corner.</td>
             </tr>
             <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
+              <th>btns</th>
+              <td>Links or buttons in the card's further actions menu.</td>
             </tr>
             <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
+              <th>link</th>
+              <td>A full-card link overlay. Choose one overlay per card.</td>
             </tr>
           </tbody>
         </table>
@@ -534,41 +507,64 @@
           <tbody>
             <tr>
               <th>--card-left-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
+              <td>Sets the left padding of the body, badges and footer.</td>
             </tr>
             <tr>
               <th>--card-right-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
+              <td>Sets the right padding of the body, badges and footer.</td>
             </tr>
             <tr>
               <th>--card-head-height</th>
-              <td>Controls the height of the head.</td>
+              <td>Sets the minimum header height when it contains an image.</td>
+            </tr>
+            <tr>
+              <th>--card-border-radius</th>
+              <td>Sets the card's corner radius.</td>
+            </tr>
+            <tr>
+              <th>--card-box-shadow</th>
+              <td>Sets the card shadow. Use <code>none</code> to remove it.</td>
             </tr>
           </tbody>
         </table>
       </template>
 
       <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
-      <template #watched-attrs>
         <table>
           <thead>
             <tr>
-              <th>Attributes</th>
-              <th>Options/Type</th>
-              <th>Notes</th>
+              <th>Event</th>
+              <th>When it fires</th>
+              <th>Detail</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th>data-img</th>
-              <td>String (file location)</td>
-              <td>The head image can be updated by adding a valid file location to this attribute.</td>
+              <th scope="row"><code>select-card</code></th>
+              <td>The card's checkbox becomes checked.</td>
+              <td><code>Card value</code> and <code>input name</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>unselect-card</code></th>
+              <td>The card's checkbox becomes unchecked.</td>
+              <td><code>Card value</code> and <code>input name</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>secondary-button-clicked</code></th>
+              <td>The element in the <code>secondary</code> slot is clicked.</td>
+              <td><code>Title</code> contains its <code>title</code> attribute or <code>null</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>action-button-clicked</code></th>
+              <td>A link or button in the <code>btns</code> slot is clicked.</td>
+              <td><code>Title</code> contains its <code>title</code> attribute or <code>null</code>.</td>
             </tr>
           </tbody>
         </table>
+        <p>
+          Listen on the card element. These events are dispatched directly on it. <code>input name</code> is
+          <code>null</code> for an unnamed checkbox.
+        </p>
       </template>
     </Integration>
     <Versions pdf="/pdfs/navigational-card.pdf" jira="FEG-948">
