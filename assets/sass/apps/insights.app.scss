@@ -136,7 +136,8 @@ iam-map {
   box-sizing: border-box;
 
   font-family: var(--font-body);
-
+  min-height: 25rem;
+  
   > *{
     box-sizing: border-box;
     font-family: var(--font-body);
