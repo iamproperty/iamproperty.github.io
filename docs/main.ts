@@ -55,7 +55,11 @@ export const shared = {
 };
 
 let template =
-  window.location.pathname.startsWith('/standalone') || (window.location.pathname.startsWith('/prototypes') && window.location.pathname !== '/prototypes' && window.location.pathname !== '/prototypes/')
+  window.location.pathname.startsWith('/stage') ||
+  window.location.pathname.startsWith('/standalone') ||
+  (window.location.pathname.startsWith('/prototypes') &&
+  window.location.pathname !== '/prototypes' &&
+  window.location.pathname !== '/prototypes/')
     ? Standalone
     : App;
 

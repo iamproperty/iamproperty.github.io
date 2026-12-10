@@ -3,7 +3,6 @@
 
   import Integration from '../Integration.vue';
   import Versions from '../Versions.vue';
-  import TrackEvents from '../TrackEvents.vue';
 
   import DSHeader from '../DSHeader.vue';
   import headerImg from '../../img/cards-header.png';
@@ -409,167 +408,36 @@
 
     <Integration component="card" componentName="iam-card">
       <template #web-component>
-        <pre><code>{{`<a href="/url"><iam-card :data-image="cardImg"> 
-  Speed up sales success <span>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.</span>
-</iam-card></a>`}}</code></pre>
+        <pre><code>{{ `<a href="/client-onboarding">
+  <iam-card data-image="/images/client-onboarding.jpg">
+    Client onboarding
+    <span>Collect client details and track onboarding progress.</span>
+  </iam-card>
+</a>` }}</code></pre>
+<p>
+          For a card with a single destination, wrap it in a link. For a card with separate controls, put the main link
+          in <code>slot="primary-action"</code> and use <code>secondary</code> or <code>btns</code>
+          for the other actions. Give each link and button a clear accessible name.
+        </p>
       </template>
       <template #vue-component>
-        <pre><code>{{`<script setup>import Card from '@/components/Card/Card.vue</script>
-        
-<a href="/url"><Card :data-image="cardImg">
-  Speed up sales success <span>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt.</span>
-</Card></a>
-`}}</code></pre>
+        <pre><code>{{ `<script setup>
+import Card from '@/components/Card/Card.vue';
+</script>
+
+<template>
+  <Card data-total="99">
+    Properties
+    <a href="/properties" slot="primary-action">View properties</a>
+    <a href="/properties/new" slot="secondary"
+       class="btn btn-compact btn-secondary fa-plus" title="Add property">
+      Add property
+    </a>
+  </Card>
+</template>` }}</code></pre>
       </template>
 
-      <template #attr>
-        <table>
-          <thead>
-            <tr>
-              <th>Attributes</th>
-              <th>Default</th>
-              <th>Options/Type</th>
-              <th>Required</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>data-img</th>
-              <td>-</td>
-              <td>String (file location)</td>
-              <td>No</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (body)</th>
-              <td>The default slot adds content to the body of the card.</td>
-            </tr>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>badges</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>.card--article</th>
-              <td>Transforms the card into an article-style layout.</td>
-            </tr>
-            <tr>
-              <th>.colour-{var}</th>
-              <td>To create the status card look a clour needs to be defined via a colour class.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>image</th>
-              <td>The image located in the card head</td>
-            </tr>
-            <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
-            </tr>
-            <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--card-left-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-right-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-head-height</th>
-              <td>Controls the height of the head.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
-      <template #watched-attrs>
-        <table>
-          <thead>
-            <tr>
-              <th>Attributes</th>
-              <th>Options/Type</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>data-img</th>
-              <td>String (file location)</td>
-              <td>The head image can be updated by adding a valid file location to this attribute.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
     <Versions pdf="/pdfs/navigational-card.pdf" jira="FEG-948">
       <table>

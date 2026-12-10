@@ -440,63 +440,7 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>openModal</td>
-              <td>
-                Element with the <code>data-modal</code> attribute is clicked,<br />
-                Button with a parent of <code>dialog__wrapper</code> is clicked while the target modal is closed
-              </td>
-              <td>The modal ID</td>
-            </tr>
-            <tr>
-              <td>closeModal</td>
-              <td>
-                Button with the class of <code>dialog__close</code> is clicked,<br />
-                Button with the <code>formmethod</code> attribute of <code>dialog</code> is clicked,<br />
-                While a <code>dialog</code> is open and the backdrop is clicked,<br />
-                Button with a parent of <code>dialog__wrapper</code> is clicked while the target modal is open
-              </td>
-              <td>The modal ID</td>
-            </tr>
-            <tr>
-              <td>agreed</td>
-              <td>The primary button is pressed on the transactional and acknowledgement modals</td>
-              <td>The modal ID</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default</th>
-              <td>The main content</td>
-            </tr>
-            <tr>
-              <th>agreed-button</th>
-              <td>Change the agreed button to something more bespoke</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
 
     <div class="bg-light version-control">

@@ -1,5 +1,5 @@
 <script setup>
-  import { carousel as events } from '../../events.js';
+  import Integration from '../Integration.vue';
 
   function saveValue(event) {
     // Replace the timeout with an ajax call
@@ -287,13 +287,15 @@
       </li>
     </ul>
 
-    <h2 class="mt-5">Integration</h2>
-
-    <p>
-      The component works by the web component dispatching a custom event called `inline-edit-save` which can be picked
-      up by the pages javaScript so that they can be turned into an api call. The API call will need to dispatch another
-      custom event called `inline-edit-saved` after it has saved the value.
-    </p>
+    <Integration component="inline-edit">
+      <template #dispatched-events>
+        <p>
+          The component works by the web component dispatching a custom event called `inline-edit-save` which can be picked
+          up by the pages javaScript so that they can be turned into an api call. The API call will need to dispatch another
+          custom event called `inline-edit-saved` after it has saved the value.
+        </p>
+      </template>
+    </Integration>
 
     <div class="mt-5 container">
       <h2>Implementation</h2>

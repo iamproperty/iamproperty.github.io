@@ -10,7 +10,6 @@
 
   import Actionbar from '@/components/Actionbar/Actionbar.vue';
 
-  import { tableCustomisation as events } from '../../events.js';
 </script>
 
 <template>
@@ -596,9 +595,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
 
     </Integration>
     <Versions pdf="/pdfs/table-customisation.pdf">

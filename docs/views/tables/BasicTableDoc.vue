@@ -1027,7 +1027,7 @@
       </p>
 
     <!-- #endregion -->
-    <TableIntegration></TableIntegration>
+    <TableIntegration componentType="table-basic"></TableIntegration>
 
     <Versions pdf="/pdfs/table-basic.pdf">
       <table>

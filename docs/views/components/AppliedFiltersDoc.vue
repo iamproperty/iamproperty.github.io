@@ -13,7 +13,6 @@
   import Versions from '../Versions.vue';
   import TrackEvents from '../TrackEvents.vue';
 
-  import { appliedfilters as events } from '../../events.js';
   import CaseActivities from '../../views/standalone/pc/components/CaseActivities.vue';
 </script>
 
@@ -186,10 +185,6 @@
 </AppliedFilters>`}}</code></pre>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>A filter button is created when an input field is changed</li>
@@ -197,9 +192,6 @@
           <li>The filter button is not marked as set when inside a dialog straight away</li>
           <li>The primary button inside of the dialog sets the filters when clicked</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
 

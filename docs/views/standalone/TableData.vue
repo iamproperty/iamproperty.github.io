@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Integration from '../Integration.vue';
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
   import Header from '@/components/Header/Header.vue';
   import TableData from '@/components/Table/TableData.vue';
@@ -318,5 +319,6 @@
         controls, input records, table lifecycle and property preview.
       </p>
     </div>
+    <Integration component="table-data" />
   </main>
 </template>

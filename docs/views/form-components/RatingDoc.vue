@@ -134,14 +134,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>.rating--sm</th>
-              <td>Reduces the size of the rating field</td>
-            </tr>
-            <tr>
-              <th>.rating--lg</th>
-              <td>Increases the size of the rating field</td>
-            </tr>
-            <tr>
               <th>.colour-{i}</th>
               <td>Changes the colour of the rating field</td>
             </tr>
@@ -153,26 +145,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--mask</th>
-              <td>Override the default star SVG</td>
-            </tr>
-            <tr>
-              <th>--outline</th>
-              <td>Override the default star outline SVG</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
   </main>
 </template>

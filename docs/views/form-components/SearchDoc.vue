@@ -289,10 +289,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>.search--stylised</th>
-              <td>Turns the search component into the stylised varient.</td>
-            </tr>
-            <tr>
               <th>.input--sm</th>
               <td>Add class straight to the input element. This will reduce the size of the input field.</td>
             </tr>
@@ -304,24 +300,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>option-selected</th>
-              <td>When a user selects an option from the filtered dropdown</td>
-              <td>{ detail: { value: 'input value' } }</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
 
     <Versions pdf="/pdfs/search.pdf">

@@ -1,21 +1,16 @@
 <script setup>
-  import components from '../../components.json';
-  import * as htmlContent from '../events.js';
-  import { onMounted } from 'vue';
+  import EventReferenceTable from './EventReferenceTable.vue';
 
-  let trackingHTML = '';
-
-  components.forEach((component) => {
-    if (htmlContent[component.replace('-', '')]) {
-      trackingHTML += `<h3 class="text-capitalize">${component}</h3>`;
-      trackingHTML += htmlContent[component.replace('-', '')];
-    }
-  });
-
-  onMounted(() => {
-    const el = document.getElementById('trackingContent');
-    el.innerHTML = trackingHTML;
-  });
+  const references = import.meta.glob('../../assets/ts/components/*/*.attributes.ts', { eager: true });
+  const tracking = Object.entries(references)
+    .map(([path, reference]) => {
+      const name = path.split('/').at(-2);
+      const exportName = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+      const events = reference[`${exportName}Events`] ?? [];
+      return { name, events: events.filter((event) => event.tracking || event.target === 'dataLayer') };
+    })
+    .filter(({ events }) => events.length)
+    .sort((a, b) => a.name.localeCompare(b.name));
 </script>
 
 <template>
@@ -135,6 +130,9 @@
 
     <h2>Component tracking</h2>
 
-    <div id="trackingContent"></div>
+    <section v-for="component in tracking" :key="component.name">
+      <h3 class="text-capitalize">{{ component.name }}</h3>
+      <EventReferenceTable :events="component.events" data-layer />
+    </section>
   </main>
 </template>

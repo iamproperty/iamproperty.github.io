@@ -7,7 +7,6 @@
   import Integration from '../Integration.vue';
   import Versions from '../Versions.vue';
 
-  import { table as events } from '../../events.js';
 </script>
 
 <template>
@@ -1983,7 +1982,7 @@
       </p>
     </div>
 
-    <Integration component="carousel" componentName="iam-carousel">
+    <Integration component="table" componentName="iam-table">
       <template #web-component>
         <pre><code>{{`<iam-table>
   <table>
@@ -2072,81 +2071,17 @@
       </template>
 
       <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>.table-fullwidth</th>
-              <td>The table will always be fullwidth even on mobile phones.</td>
-            </tr>
-            <tr>
-              <th>.table-cta</th>
-              <td>Fixes the last column of the table to the right so the rows CTA is always visible.</td>
-            </tr>
-            <tr>
-              <th>.mh-sm</th>
-              <td>
-                Set a small max height onto the table, when used set a large data-total attribute so that the pagination
-                doesn't show.
-              </td>
-            </tr>
-            <tr>
-              <th>.mh-md</th>
-              <td>
-                Set a medium max height onto the table, when used set a large data-total attribute so that the
-                pagination doesn't show.
-              </td>
-            </tr>
-            <tr>
-              <th>.mh-large</th>
-              <td>
-                Set a large max height onto the table, when used set a large data-total attribute so that the pagination
-                doesn't show.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <p>
+          When using a maximum-height class, set <code>data-show</code> to at least the total row count
+          to show all rows in the scroll area without pagination.
+        </p>
       </template>
-
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>container</th>
-              <td>A container div</td>
-            </tr>
-            <tr>
-              <th>wrapper</th>
-              <td>A wrapper div</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The pagination should only show when it it needed.</li>
           <li>The main row CTA should always be shown.</li>
           <li>The mobile view of the row should only show the basics until expanded</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
     <Versions pdf="/pdfs/tables.pdf">

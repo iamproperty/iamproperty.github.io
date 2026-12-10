@@ -8,7 +8,6 @@
   import TrackEvents from '../TrackEvents.vue';
   import selectAnatomy from '../../img/advanced-select-anatomy.png';
 
-  import { advancedselect as events } from '../../events.js';
 </script>
 
 <template>
@@ -176,9 +175,6 @@
 `}}</code></pre>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
     </Integration>
 
     <Versions pdf="/pdfs/advanced-select.pdf">
