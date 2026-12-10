@@ -99,7 +99,8 @@
 
   function fieldValue(name) {
     const { values, defaults } = form.value;
-    return Object.hasOwn(values, name) ? values[name] : defaults[name];
+    const value = values[name];
+    return value === undefined ? defaults[name] : value;
   }
 
   function setField(name, value) {
@@ -303,98 +304,107 @@
 </script>
 <template>
 
-    <div v-if="preview" :key="preview.key" class="stage" v-html="preview.html"></div>
-    <div v-else class="stage">
-      <Notification v-if="message === missingExampleMessage" data-status="danger" role="alert">
-        {{ message }}
-      </Notification>
-      <p v-else role="status">{{ message }}</p>
+<div class="wrapper">
+
+  <div v-if="preview" :key="preview.key" class="stage" v-html="preview.html"></div>
+  <div v-else class="stage">
+    <Notification v-if="message === missingExampleMessage" data-status="danger" role="alert">
+      {{ message }}
+    </Notification>
+    <p v-else role="status">{{ message }}</p>
+  </div>
+  <p v-if="preview && message" role="status">{{ message }}</p>
+
+  <div v-if="formAttributes.length || classes.length" class="config">
+    <div class="d-flex justify-content-end" :class="{ 'mb-2': !configMinimised }">
+      <button
+        type="button"
+        class="btn btn-action border-0 m-0"
+        aria-controls="stage-config-form"
+        :aria-expanded="!configMinimised"
+        @click="configMinimised = !configMinimised"
+      >
+        {{ configMinimised ? 'Expand config' : 'Minimise config' }}
+        <i :class="configMinimised ? 'fa-regular fa-square-plus me-0' : 'fa-regular fa-square-minus me-0'"></i>
+      </button>
     </div>
-    <p v-if="preview && message" role="status">{{ message }}</p>
-    <div v-if="formAttributes.length || classes.length" class="config">
-      <div class="d-flex justify-content-end" :class="{ 'mb-2': !configMinimised }">
-        <button
-          type="button"
-          class="btn btn-tertiary"
-          aria-controls="stage-config-form"
-          :aria-expanded="!configMinimised"
-          @click="configMinimised = !configMinimised"
+    <form v-show="!configMinimised" id="stage-config-form" @submit.prevent="saveConfiguration">
+
+      <div v-if="classes.length" class="mb-3">
+        <Multiselect
+          v-if="classOptions.length"
+          :key="form.pickerKey"
+          placeholder="Select classes"
+          @change.capture="updateClassSelection"
+          @clear="updateClassSelection"
         >
-          {{ configMinimised ? 'Expand config' : 'Minimise config' }}
-        </button>
+          <span slot="label">Classes</span>
+          <label v-for="option in classOptions" :key="option.name" class="tag" :title="option.description">
+            <input type="checkbox" :value="option.name" :checked="selectedClasses.includes(option.name)" />
+            {{ option.name }}
+          </label>
+        </Multiselect>
+        <small v-for="option in classPatterns" :key="option.name" class="d-block">
+          <code>{{ option.name }}</code> {{ option.description }}
+        </small>
       </div>
-      <form v-show="!configMinimised" id="stage-config-form" @submit.prevent="saveConfiguration">
 
-        <div v-if="classes.length" class="mb-3">
-          <Multiselect
-            v-if="classOptions.length"
-            :key="form.pickerKey"
-            placeholder="Select classes"
-            @change.capture="updateClassSelection"
-            @clear="updateClassSelection"
-          >
-            <span slot="label">Classes</span>
-            <label v-for="option in classOptions" :key="option.name" class="tag" :title="option.description">
-              <input type="checkbox" :value="option.name" :checked="selectedClasses.includes(option.name)" />
-              {{ option.name }}
-            </label>
-          </Multiselect>
-          <small v-for="option in classPatterns" :key="option.name" class="d-block">
-            <code>{{ option.name }}</code> {{ option.description }}
-          </small>
-        </div>
+      <fieldset>
+      <div v-for="attribute in formAttributes" :key="attribute.name">
+        <label :for="`stage-config-${attribute.name}`"
+          >{{ attributeLabel(attribute.name) }}
+          <input
+            v-if="attribute.type === 'Presence'"
+            :id="`stage-config-${attribute.name}`"
+            type="checkbox"
+            :checked="fieldValue(attribute.name) != null"
+            :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
+            @change="setField(attribute.name, $event.target.checked ? '' : null)"
+          />
+          <input
+            v-else
+            :id="`stage-config-${attribute.name}`"
+            type="text"
+            class="form-control"
+            :value="fieldValue(attribute.name) ?? ''"
+            :placeholder="attribute.defaultValue"
+            :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
+            @input="setField(attribute.name, $event.target.value || null)"
+          />
+          <span v-if="attribute.description" :id="`stage-config-${attribute.name}-help`" class="d-block hint">
+            {{ attribute.description }}
+          </span></label
+        >
+      </div>
+      </fieldset>
 
-        <div v-for="attribute in formAttributes" :key="attribute.name">
-          <label :for="`stage-config-${attribute.name}`"
-            >{{ attributeLabel(attribute.name) }}
-            <input
-              v-if="attribute.type === 'Presence'"
-              :id="`stage-config-${attribute.name}`"
-              type="checkbox"
-              :checked="fieldValue(attribute.name) != null"
-              :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
-              @change="setField(attribute.name, $event.target.checked ? '' : null)"
-            />
-            <input
-              v-else
-              :id="`stage-config-${attribute.name}`"
-              type="text"
-              class="form-control"
-              :value="fieldValue(attribute.name) ?? ''"
-              :placeholder="attribute.defaultValue"
-              :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
-              @input="setField(attribute.name, $event.target.value || null)"
-            />
-            <span v-if="attribute.description" :id="`stage-config-${attribute.name}-help`" class="d-block hint">
-              {{ attribute.description }}
-            </span></label
-          >
-        </div>
-
-        <div class="btn__group">
-          <button type="submit" class="btn btn-primary">Save</button>
-          <button type="button" class="btn btn-secondary" @click="resetConfiguration">Reset</button>
-          <button type="button" class="btn btn-tertiary" @click="clearConfiguration">Clear config</button>
-        </div>
-      </form>
-    </div>
-
-
+      <div class="btn__group">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" @click="resetConfiguration">Reset</button>
+        <button type="button" class="btn btn-tertiary" @click="clearConfiguration">Clear config</button>
+      </div>
+    </form>
+  </div>
+</div>
 </template>
 <style scoped lang="scss">
 
-
-
+  .wrapper {
+    display: grid;
+    grid-column: full-width;
+    grid-template-columns: subgrid;
+    min-height: 100vh;
+  }
   .stage {
     padding-top: 1rem;
     display: grid;
     grid-template-columns: subgrid;
-    min-height: 100vh;
   }
   .config {
     grid-column: full-width;
     padding: 1rem;
     position: sticky;
+    top: 100%;
     left: 0;
     bottom: 0;
     background: var(--colour-light);
@@ -404,16 +414,29 @@
 
     form {
       display: block;
-      column-gap: 1rem;
-      columns: 3 20ch;
 
-      > div {
-        break-inside: avoid-column;
+      fieldset {
+
+        columns: 3 20ch;
+        column-gap: 1rem;
+        width: 100%;
+        max-width: 78rem;
+        float: left;
+
+        > div {
+          break-inside: avoid-column;
+        }
       }
+
+
       .btn__group {
+        float: right;
         column-span: all;
       }
     }
   }
 
+iam-multiselect::part(dropdown){
+  max-height: 10rem;
+}
 </style>
