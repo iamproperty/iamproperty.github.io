@@ -407,13 +407,6 @@
     </div>
 
     <Integration component="card" componentName="iam-card">
-      <template #details>
-        <p>
-          For a card with a single destination, wrap it in a link. For a card with separate controls, put the main link
-          in <code>slot="primary-action"</code> and use <code>secondary</code> or <code>btns</code>
-          for the other actions. Give each link and button a clear accessible name.
-        </p>
-      </template>
       <template #web-component>
         <pre><code>{{ `<a href="/client-onboarding">
   <iam-card data-image="/images/client-onboarding.jpg">
@@ -421,6 +414,11 @@
     <span>Collect client details and track onboarding progress.</span>
   </iam-card>
 </a>` }}</code></pre>
+<p>
+          For a card with a single destination, wrap it in a link. For a card with separate controls, put the main link
+          in <code>slot="primary-action"</code> and use <code>secondary</code> or <code>btns</code>
+          for the other actions. Give each link and button a clear accessible name.
+        </p>
       </template>
       <template #vue-component>
         <pre><code>{{ `<script setup>

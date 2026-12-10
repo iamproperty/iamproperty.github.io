@@ -37,13 +37,7 @@ export const cardAttributes = [
     required: false,
     description:
       'Displays a total beneath the body content when the card connects and takes precedence over the total-icon slot.',
-  },
-  {
-    name: 'css',
-    type: 'Stylesheet URL',
-    required: false,
-    description: "Imports an additional stylesheet into the card's shadow DOM when the element is created.",
-  },
+  }
 ] as const;
 
 export const cardParts = [

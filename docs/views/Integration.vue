@@ -55,7 +55,11 @@
 </script>
 
 <template>
-  <h2 class="pb-0 pt-5">{{ heading || 'Integration' }}</h2>
+  <div class="d-flex flex-row align-items-center pt-5 flex-wrap" >
+    <h2 class="pb-0 w-auto me-4 mb-1">{{ heading || 'Integration' }}</h2>
+
+    <a :href="`/stage?component=${component}`" class="btn btn-primary ms-auto mb-1" target="_blank">Configure and test component</a>
+  </div>
   <Tabs class="container">
     <details v-if="slots['details']">
       <summary><h3>Details</h3></summary>
@@ -311,12 +315,11 @@
           <a href="/browser-support">browser support page</a> for details.
         </li>
       </ul>
-
-      <h5 v-if="slots['criteria']" class="lead pb-2">Component Acceptance criteria</h5>
       <slot name="criteria"></slot>
 
       <h4 v-if="slots['keyboard']">Keyboard commands</h4>
       <slot name="keyboard"></slot>
+
     </details>
     <!--
     <details v-if="showTrack">
@@ -361,6 +364,7 @@
       <slot name="examples"></slot>
     </details>
   </Tabs>
+
 </template>
 
 <style scoped>
