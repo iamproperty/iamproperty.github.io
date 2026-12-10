@@ -46,3 +46,12 @@ export const paginationParts = [
   { name: 'prev', description: 'Button that returns to the previous page.' },
   { name: 'select--minimal', description: 'Wrapper around the page-jump and page-size selects.' },
 ] as const;
+
+export const paginationEvents = [
+  { name: 'update-page', description: 'The current page changes.', detail: 'page: the new page number.' },
+  { name: 'update-show', description: 'The display count changes.', detail: 'show: the new display count.' },
+] as const;
+
+export const paginationCssVariables = [
+  { name: '--pagination-link-color', description: 'Sets the colour of pagination controls.' },
+] as const;

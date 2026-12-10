@@ -29,3 +29,8 @@ export const tooltipAttributes = [
     description: 'Supplies the tooltip text. The component moves it into the tooltip content.',
   },
 ] as const;
+
+export const tooltipSlots = [
+  { name: '', description: 'Help text displayed in the tooltip panel.' },
+  { name: 'icon', description: 'Custom icon or trigger content for the tooltip.' },
+] as const;

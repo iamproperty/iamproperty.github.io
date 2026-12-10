@@ -180,27 +180,6 @@
         </table>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>prefix</th>
-              <td>Adds content to the prefix space before the input</td>
-            </tr>
-            <tr>
-              <th>suffix</th>
-              <td>Adds content to the suffix space after the input</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #classes>
         <table>
           <thead>

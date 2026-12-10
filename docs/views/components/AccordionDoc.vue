@@ -131,23 +131,6 @@
 `}}</code></pre>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default</th>
-              <td>This is the content of the accordion item</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #attr>
         <table>
           <thead>

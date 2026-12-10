@@ -38,3 +38,30 @@ export const menuAttributes = [
 export const menuParts = [
   { name: 'inner', description: 'Scrollable container for the slotted menu content.' },
 ] as const;
+
+export const menuSlots = [{ name: '', description: 'Links, buttons or other items inside the menu.' }] as const;
+
+export const menuEvents = [
+  {
+    name: 'closed',
+    description: 'The menu enters its closed popover state.',
+    detail: 'id: the menu ID. target: the toggled element.',
+    manual: true,
+  },
+  {
+    name: 'open',
+    description: 'The menu enters its open popover state.',
+    detail: 'id: the menu ID. target: the toggled element.',
+    manual: true,
+  },
+] as const;
+
+export const menuCssVariables = [
+  { name: '--menu-hr-border-color', description: 'Sets the colour of separators between menu groups.' },
+  { name: '--menu-item-cursor', description: 'Sets the pointer cursor used on menu items.' },
+  { name: '--menu-item-margin', description: 'Sets the margin around menu items.' },
+  { name: '--menu-item-padding', description: 'Sets the padding inside menu items.' },
+  { name: '--menu-item-text-align', description: 'Sets the alignment of menu item text.' },
+  { name: '--menu-item-width', description: 'Sets the width of menu items.' },
+  { name: '--menu-max-height', description: 'Sets the maximum height of the menu content before it scrolls.' },
+] as const;

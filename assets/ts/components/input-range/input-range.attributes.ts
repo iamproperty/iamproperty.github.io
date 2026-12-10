@@ -11,3 +11,7 @@ export const inputRangeAttributes = [
 export const inputRangeParts = [
   { name: 'wrapper', description: 'Container for the range control and its track styling.' },
 ] as const;
+
+export const inputRangeSlots = [
+  { name: '', description: 'The range input displayed inside the styled control.' },
+] as const;

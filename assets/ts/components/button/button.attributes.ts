@@ -12,3 +12,5 @@ export const buttonAttributes = [
     description: 'Text copied to the clipboard when the button is clicked.',
   },
 ] as const;
+
+export const buttonSlots = [{ name: '', description: 'Content displayed by the button.' }] as const;

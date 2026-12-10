@@ -42,3 +42,17 @@ export const mapParts = [
   { name: 'map', description: 'Element where the map is rendered.' },
   { name: 'wrapper', description: 'Outer container that sizes the map.' },
 ] as const;
+
+export const mapSlots = [
+  { name: '', description: 'Content associated with the map, such as the source data used to place markers.' },
+] as const;
+
+export const mapEvents = [
+  {
+    name: 'property-selected',
+    description: 'The user selects a property from a map marker.',
+    detail: 'propertyId: the selected property identifier.',
+  },
+] as const;
+
+export const mapCssVariables = [{ name: '--map-height', description: 'Sets the height of the map area.' }] as const;

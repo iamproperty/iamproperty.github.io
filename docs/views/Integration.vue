@@ -1,6 +1,7 @@
 <script setup>
   import Tabs from '@/components/Tabs/Tabs.vue';
   import { computed, useSlots } from 'vue';
+  import EventReferenceTable from './EventReferenceTable.vue';
 
   const componentAttributeFiles = import.meta.glob('../../assets/ts/components/*/*.attributes.ts', { eager: true });
   const slots = useSlots();
@@ -20,6 +21,11 @@
     () => props.attributes ?? componentReference.value?.[`${exportPrefix.value}Attributes`] ?? []
   );
   const parts = computed(() => componentReference.value?.[`${exportPrefix.value}Parts`] ?? []);
+  const cssVariables = computed(() => componentReference.value?.[`${exportPrefix.value}CssVariables`] ?? []);
+  const componentSlots = computed(() => componentReference.value?.[`${exportPrefix.value}Slots`] ?? []);
+  const dispatchedEvents = computed(() =>
+    (componentReference.value?.[`${exportPrefix.value}Events`] ?? []).filter((event) => event.target !== 'dataLayer')
+  );
   const attributes = computed(() => attributeReference.value.filter((attribute) => attribute.name !== 'class'));
   const classOptions = computed(
     () => attributeReference.value.find((attribute) => attribute.name === 'class')?.classes ?? []
@@ -28,13 +34,15 @@
 
   const showInstall =
     slots['install'] || slots['web-component'] || slots['vue-component'] || slots['html-element'] ? true : false;
-  const showLayout = slots['slots'] ? true : false;
+  const showLayout = computed(() => Boolean(componentSlots.value.length || slots['slots']));
   const showModify = computed(() => Boolean(slots['attr'] || attributes.value.length));
   const showClasses = computed(() => Boolean(classOptions.value.length || slots['classes']));
   const showParts = computed(() => Boolean(parts.value.length || slots['parts']));
-  const showStyle = computed(() => Boolean(showClasses.value || showParts.value || slots['vars']));
+  const showVariables = computed(() => Boolean(cssVariables.value.length || slots['vars']));
+  const showStyle = computed(() => Boolean(showClasses.value || showParts.value || showVariables.value));
   const showExtend = computed(() =>
     Boolean(
+      dispatchedEvents.value.length ||
       slots['dispatched-events'] ||
       slots['event-listeners'] ||
       slots['watched-attrs'] ||
@@ -87,8 +95,29 @@
     <details v-if="showLayout">
       <summary><h3>Layout</h3></summary>
 
-      <h4 v-if="slots['slots']">Slots</h4>
-      <slot name="slots"></slot>
+      <h4>Slots</h4>
+      <table v-if="componentSlots.length">
+        <thead>
+          <tr>
+            <th scope="col">Slot</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="componentSlot in componentSlots" :key="componentSlot.name">
+            <th scope="row">
+              <code v-if="componentSlot.name">{{ componentSlot.name }}</code>
+              <span v-else>Default</span>
+            </th>
+            <td>{{ componentSlot.description || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <details v-if="componentSlots.length && slots['slots']">
+        <summary>Additional slot guidance</summary>
+        <slot name="slots"></slot>
+      </details>
+      <slot v-else name="slots"></slot>
     </details>
     <details v-if="slots['data']">
       <summary><h3>Data</h3></summary>
@@ -189,25 +218,46 @@
         </small>
       </template>
 
-      <h4 v-if="slots['vars']">Notable CSS Variables</h4>
-
-      <slot name="vars"></slot>
-      <small v-if="slots['vars']" class="d-block pb-5"
-        >There are more CSS Variables used within the component and can be found when inspecting the shadow dom. The
-        above are the more notable ones that may effect the styling of the component in a more complicated way.</small
-      >
+      <template v-if="showVariables">
+        <h4>CSS Variables</h4>
+        <table v-if="cssVariables.length">
+          <thead>
+            <tr>
+              <th scope="col">Variable</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="variable in cssVariables" :key="variable.name">
+              <th scope="row">
+                <code>{{ variable.name }}</code>
+              </th>
+              <td>{{ variable.description || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <details v-if="cssVariables.length && slots['vars']">
+          <summary>Additional CSS variable guidance</summary>
+          <slot name="vars"></slot>
+        </details>
+        <slot v-else name="vars"></slot>
+      </template>
     </details>
     <details v-if="showExtend">
       <summary><h3>Extend</h3></summary>
-      <h4 v-if="slots['dispatched-events']">Dispatched events</h4>
-      <slot name="dispatched-events"></slot>
-
-      <small v-if="slots['dispatched-events']" class="d-block pb-5"
-        >For the page to extend this event it needs to create an event listener on the component, see below:
-        <br /><br /><code
-          >cardComponent.addEventListener('dispatched-event-name', function(event){ ...do something });</code
-        ></small
-      >
+      <template v-if="dispatchedEvents.length || slots['dispatched-events']">
+        <h4>Dispatched events</h4>
+        <EventReferenceTable v-if="dispatchedEvents.length" :events="dispatchedEvents" />
+        <details v-if="dispatchedEvents.length && slots['dispatched-events']">
+          <summary>Additional event guidance</summary>
+          <slot name="dispatched-events"></slot>
+        </details>
+        <slot v-else name="dispatched-events"></slot>
+        <small class="d-block pb-5">
+          Listen for these events with <code>addEventListener()</code> on the component unless the event details specify
+          another target.
+        </small>
+      </template>
 
       <h4 v-if="slots['event-listeners']">Event Listeners</h4>
       <slot name="event-listeners"></slot>

@@ -17,3 +17,8 @@ export const bannerAttributes = [
     description: 'URL of the background image shown in the banner.',
   },
 ] as const;
+
+export const bannerSlots = [
+  { name: '', description: 'Main text and content of the banner.' },
+  { name: 'buttons', description: "Links or buttons displayed in the banner's action area." },
+] as const;

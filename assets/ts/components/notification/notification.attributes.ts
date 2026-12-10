@@ -47,3 +47,26 @@ export const notificationAttributes = [
 export const notificationParts = [
   { name: 'dismiss-btn', description: 'Close button on a dismissible notification.' },
 ] as const;
+
+export const notificationSlots = [
+  { name: '', description: 'Notification message content.' },
+  { name: 'btns', description: 'Actions displayed alongside the notification message.' },
+  { name: 'icon', description: 'Custom icon displayed beside the message.' },
+] as const;
+
+export const notificationEvents = [
+  {
+    name: 'dismiss',
+    description: 'The user dismisses the notification.',
+    detail: "class: the notification's class list.",
+    tracking: true,
+    trackingDetail: "event, element and target. class: the notification's class list.",
+  },
+] as const;
+
+export const notificationCssVariables = [
+  { name: '--bg-colour', description: 'Sets the background calculated for colour variants of the notification.' },
+  { name: '--colour-heading', description: 'Sets the notification text colour used outside the danger variant.' },
+  { name: '--colour-notification-bg', description: 'Sets the default notification background.' },
+  { name: '--notification-gutter', description: 'Sets the horizontal padding inside the notification.' },
+] as const;

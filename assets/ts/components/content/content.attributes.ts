@@ -32,3 +32,17 @@ export const contentAttributes = [
     description: 'URL used to fetch the content.',
   },
 ] as const;
+
+export const contentSlots = [
+  { name: '', description: 'Page content displayed inside the shared content layout.' },
+] as const;
+
+export const contentEvents = [
+  {
+    name: 'content-loaded',
+    description: 'The requested content finishes loading and is inserted.',
+    detail: 'url: the URL used to fetch the content.',
+    tracking: true,
+    trackingDetail: 'event. url: the URL used to fetch the content.',
+  },
+] as const;

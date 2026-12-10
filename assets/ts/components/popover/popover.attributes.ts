@@ -19,3 +19,5 @@ export const popoverAttributes = [
     description: 'Identifies the popover so its trigger can open it.',
   },
 ] as const;
+
+export const popoverSlots = [{ name: '', description: 'Content displayed inside the popover panel.' }] as const;

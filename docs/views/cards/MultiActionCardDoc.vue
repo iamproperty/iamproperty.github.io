@@ -12,7 +12,6 @@
 
   import cardArticleImg from '../../img/card-article-anatomy.png';
 
-  import { card as events } from '../../events.js';
 </script>
 <template>
   <TrackEvents

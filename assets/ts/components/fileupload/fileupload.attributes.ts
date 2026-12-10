@@ -34,3 +34,20 @@ export const fileuploadParts = [
   { name: 'files', description: 'Container that displays uploaded or slotted files.' },
   { name: 'title', description: 'Heading at the top of the file upload control.' },
 ] as const;
+
+export const fileuploadSlots = [
+  { name: '', description: 'Form content for the upload, including the file input.' },
+  { name: 'btn', description: 'Content shown before the text on the upload button.' },
+  { name: 'files', description: 'Initial file entries displayed by the file upload.' },
+  { name: 'helper', description: 'Help text below the upload title.' },
+] as const;
+
+export const fileuploadEvents = [
+  { name: 'elementchange', description: 'The list of selected files changes.', detail: 'files: the current FileList.' },
+  { name: 'empty', description: 'The file input has no selected files after a change.' },
+  {
+    name: 'fileRemoved',
+    description: 'The user removes a file with its remove button.',
+    detail: 'removedFile: the name of the removed file.',
+  },
+] as const;

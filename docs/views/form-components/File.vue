@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Integration from '../Integration.vue';
 
-  import { fileupload as events } from '../../events.js';
 
   function filesupload($event) {
     console.log($event);
@@ -161,10 +160,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The user should be able to open their file explorer by clicking the 'upload file' button.</li>
@@ -176,9 +171,6 @@
             be shown an error and the file will not be added to the list.
           </li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
 

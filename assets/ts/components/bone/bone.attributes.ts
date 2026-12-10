@@ -7,3 +7,9 @@ export const boneAttributes = [
     classes: [],
   },
 ] as const;
+
+export const boneSlots = [{ name: '', description: 'Placeholder content inside the skeleton bone.' }] as const;
+
+export const boneCssVariables = [
+  { name: '--bone-height', description: 'Sets the height of the skeleton placeholder.' },
+] as const;

@@ -57,3 +57,20 @@ export const searchParts = [
   { name: 'clear-search', description: 'Button that clears the current search query.' },
   { name: 'input-wrapper', description: 'Container for the search input and its clear button.' },
 ] as const;
+
+export const searchSlots = [
+  { name: '', description: 'The search input or form control.' },
+  { name: 'datalist', description: 'Suggested search options associated with the search input.' },
+] as const;
+
+export const searchEvents = [
+  {
+    name: 'option-selected',
+    description: 'The user selects an option from the search suggestions.',
+    detail: 'title, value and url describe the selected option.',
+  },
+] as const;
+
+export const searchCssVariables = [
+  { name: '--search-suffix-color', description: 'Sets the colour of the search suffix icon.' },
+] as const;

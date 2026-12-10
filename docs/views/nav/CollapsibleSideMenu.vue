@@ -337,14 +337,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <p>None of note</p>
-      </template>
-
-      <template #dispatched-events>
-        <p>None</p>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The arrow button should show on hover (as long as the disable collapse mode is not enabled).</li>

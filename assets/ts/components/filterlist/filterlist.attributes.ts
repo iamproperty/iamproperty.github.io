@@ -17,3 +17,8 @@ export const filterlistParts = [
   { name: 'search-input', description: 'Search field that filters the items in the list.' },
   { name: 'wrapper', description: 'Container for the list of filter options.' },
 ] as const;
+
+export const filterlistSlots = [
+  { name: '', description: 'Items to display and filter in the list.' },
+  { name: 'icon', description: 'Icon displayed beside the filter search field.' },
+] as const;

@@ -40,3 +40,12 @@ export const collapsibleSideParts = [
   { name: 'side-menu', description: 'Sidebar containing the toggle button and collapsible content.' },
   { name: 'side-menu-content', description: 'Sidebar panel that expands or collapses when the toggle is used.' },
 ] as const;
+
+export const collapsibleSideSlots = [
+  { name: '', description: 'Main content displayed beside the collapsible sidebar.' },
+  { name: 'menu', description: 'Links or other content displayed inside the collapsible sidebar.' },
+] as const;
+
+export const collapsibleSideCssVariables = [
+  { name: '--btn-display', description: 'Controls whether the sidebar collapse button is displayed.' },
+] as const;

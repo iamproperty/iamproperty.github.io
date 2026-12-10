@@ -2,6 +2,7 @@
   import Banner from '@/components/Banner/Banner.vue';
 
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/cards-header.png';
 </script>
 
@@ -21,5 +22,6 @@
       <hr />
       <a href="/market-appraisals" class="btn btn-secondary" slot="buttons">Find Out More</a>
     </Banner>
+    <Integration component="banner" />
   </main>
 </template>

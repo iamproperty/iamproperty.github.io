@@ -23,3 +23,14 @@ export const rankingsAttributes = [
 export const rankingsParts = [
   { name: 'leaderboard', description: 'Scrollable container that holds the slotted leaderboard content.' },
 ] as const;
+
+export const rankingsSlots = [
+  { name: '', description: 'Leaderboard and podium content managed by the rankings component.' },
+] as const;
+
+export const rankingsCssVariables = [
+  {
+    name: '--leaderboard-height',
+    description: 'Sets the maximum height of the leaderboard before its content scrolls.',
+  },
+] as const;

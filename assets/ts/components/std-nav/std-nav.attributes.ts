@@ -27,3 +27,10 @@ export const stdNavAttributes = [
     description: 'Use secondary when adding the One ecosystem navigation to a product navbar.',
   },
 ] as const;
+
+export const stdNavEvents = [
+  {
+    name: 'navigation-access-error',
+    description: "The navigation could not load the current user's access information.",
+  },
+] as const;

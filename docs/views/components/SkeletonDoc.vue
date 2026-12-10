@@ -69,5 +69,6 @@
     </Skeleton>
 
     <Integration component="skeleton" componentName="iam-skeleton"> </Integration>
+    <Integration component="bone" heading="Bone integration" />
   </main>
 </template>

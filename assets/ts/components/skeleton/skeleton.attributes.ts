@@ -7,3 +7,11 @@ export const skeletonAttributes = [
     classes: [],
   },
 ] as const;
+
+export const skeletonSlots = [
+  { name: '', description: 'Placeholder elements displayed while content is loading.' },
+] as const;
+
+export const skeletonCssVariables = [
+  { name: '--bone-height', description: 'Sets the height of the skeleton placeholder.' },
+] as const;

@@ -30,3 +30,25 @@ export const tabsParts = [
   { name: 'tabs', description: 'Outer layout for the tab controls and their panels.' },
   { name: 'wrapper', description: 'Wrapper surrounding the generated tab controls.' },
 ] as const;
+
+export const tabsSlots = [
+  {
+    name: '',
+    description:
+      'Tab panels as details elements with a summary for the tab label. Direct links can also appear in the tab navigation.',
+  },
+] as const;
+
+export const tabsEvents = [
+  {
+    name: 'openTab',
+    description: 'The user opens a tab through a button or dropdown.',
+    trackingDetail: 'event and tabTitle.',
+    target: 'dataLayer',
+    manual: true,
+  },
+] as const;
+
+export const tabsCssVariables = [
+  { name: '--colour-tab-underline', description: 'Sets the colour of the underline for active or hovered tabs.' },
+] as const;

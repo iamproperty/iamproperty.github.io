@@ -196,47 +196,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--milestone-divider-colour</th>
-              <td>The colour used for the dividing line between milestones.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>hide-future-items</th>
-              <td>When the 'Show next' toggle is clicked and all items are currently shown</td>
-              <td>{ "event": "hide-future-items"}</td>
-            </tr>
-            <tr>
-              <th>show-future-items</th>
-              <td>When the 'Show next' toggle is clicked and only current and past items are shown</td>
-              <td>{ "event": "show-future-items"}</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #criteria>
         <ul>
           <li>

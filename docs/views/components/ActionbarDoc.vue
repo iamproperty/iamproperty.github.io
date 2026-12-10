@@ -3,7 +3,6 @@
   import Versions from '../Versions.vue';
   import TrackEvents from '../TrackEvents.vue';
 
-  import { actionbar as events } from '../../events.js';
 </script>
 
 <template>
@@ -1208,35 +1207,6 @@
         </table>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default</th>
-              <td>The main actionbar</td>
-            </tr>
-            <tr>
-              <th>Overflow</th>
-              <td>Where butttons get moved to when there isn't enough room in the mian actionbar</td>
-            </tr>
-            <tr>
-              <th>selected</th>
-              <td>A secondary actionbar only shown when there are selected items</td>
-            </tr>
-            <tr>
-              <th>selected-overflow</th>
-              <td>Items that dont fit in the selected slot get moved into here.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #parts>
         <table>
           <thead>
@@ -1273,18 +1243,11 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The majority of items should be aligned to the right</li>
           <li>If there is not enough space t display all the buttons then some should be added to an overflow menu</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
 

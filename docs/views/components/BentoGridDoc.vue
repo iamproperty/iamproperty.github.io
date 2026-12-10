@@ -12,7 +12,6 @@
   import bentoHover from '../../img/bento-grid-hover.png';
   import bentoExpand from '../../img/bento-grid-expand.png';
 
-  import { bentogrid as events } from '../../events.js';
 </script>
 
 <template>
@@ -125,19 +124,12 @@
 `}}</code></pre>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The opened bento grid should be display above the other items</li>
           <li>The clickable area for the bento grid should be large</li>
           <li>When 'prefer-reduced-motion' is turned on the animations should be turned off</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
     <Versions pdf="/pdfs/bento-grid.pdf">

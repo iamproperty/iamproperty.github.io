@@ -25,3 +25,5 @@ export const rankParts = [
   { name: 'title', description: "Area that displays the rank's title and subtitle when supplied." },
   { name: 'wrapper', description: 'Outer layout that groups the rank graphic and accompanying text.' },
 ] as const;
+
+export const rankSlots = [{ name: '', description: 'Rank position displayed in the trophy graphic.' }] as const;

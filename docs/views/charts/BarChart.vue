@@ -582,54 +582,8 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--chart-height</th>
-              <td>The aspect ratio converted into percentage for the smaller view of the chart</td>
-            </tr>
-            <tr>
-              <th>--chart-height-lg</th>
-              <td>The aspect ratio converted into percentage for the larger view of the chart</td>
-            </tr>
-            <tr>
-              <th>--single-key-display</th>
-              <td>
-                By default the chart key is only displayed when there is more than one dataset present but this can be
-                overwriten by giving the this variable the value of dsiplay.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>view-change</th>
-              <td>When a user changes the view of the chart by clicking on a chart key item.</td>
-              <td>
-                This would be possibly useful for when supplementary content is on the page which may not the relevant
-                for the new view and can be hidden away.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <p>Use <code>view-change</code> to update supplementary page content when the visible datasets change.</p>
       </template>
 
       <template #observers>

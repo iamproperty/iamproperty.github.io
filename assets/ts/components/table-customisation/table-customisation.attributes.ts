@@ -53,3 +53,18 @@ export const tableCustomisationAttributes = [
     description: 'Overrides the title of the customisation popover.',
   },
 ] as const;
+
+export const tableCustomisationSlots = [
+  { name: 'icon', description: 'Content before the customisation trigger label.' },
+  { name: 'icon-after', description: 'Content after the customisation trigger label.' },
+] as const;
+
+export const tableCustomisationEvents = [
+  { name: 'table-customisation-cancelled', description: 'The user cancels table customisation.' },
+  { name: 'table-customisation-reset', description: 'The user resets table customisation.' },
+  {
+    name: 'table-customisation-saved',
+    description: 'The user saves the new table customisation.',
+    detail: 'An array of column configurations with label, isVisible, isDisabled and order.',
+  },
+] as const;

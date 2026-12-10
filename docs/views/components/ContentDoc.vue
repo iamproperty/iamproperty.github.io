@@ -89,24 +89,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>content-loaded</th>
-              <td>When the content is loaded</td>
-              <td>{ detail: { url: '{URL}' } }</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
 
     <Versions>

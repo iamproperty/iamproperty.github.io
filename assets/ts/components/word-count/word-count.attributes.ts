@@ -17,3 +17,5 @@ export const wordCountAttributes = [
     description: 'Sets the maximum count shown alongside the word or character count.',
   },
 ] as const;
+
+export const wordCountSlots = [{ name: '', description: 'The text field whose value is counted.' }] as const;

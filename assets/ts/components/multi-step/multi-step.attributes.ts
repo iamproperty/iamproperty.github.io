@@ -13,3 +13,11 @@ export const multiStepAttributes = [
     onChange: 'Changes currently have no effect.',
   },
 ] as const;
+
+export const multiStepSlots = [
+  { name: '', description: 'The form and its fieldsets, with one fieldset for each step.' },
+] as const;
+
+export const multiStepCssVariables = [
+  { name: '--dialog-padding', description: 'Sets the padding used by the multi-step dialog layout.' },
+] as const;

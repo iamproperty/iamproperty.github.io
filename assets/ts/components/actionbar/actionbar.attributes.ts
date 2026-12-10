@@ -84,3 +84,50 @@ export const actionbarParts = [
   },
   { name: 'selected-overflow', description: 'Overflow menu for actions available to the current selection.' },
 ] as const;
+
+export const actionbarSlots = [
+  { name: '', description: 'Primary actions displayed in the toolbar.' },
+  { name: 'filters', description: 'Filter controls displayed beside the toolbar actions.' },
+  { name: 'menu', description: 'Additional items in the primary overflow menu.' },
+  { name: 'overflow', description: 'Primary overflow menu for actions that do not fit in the toolbar.' },
+  { name: 'selectall', description: 'Custom select-all controls for the toolbar.' },
+  { name: 'selected', description: 'Actions shown when one or more items are selected.' },
+  { name: 'selected-overflow', description: 'Overflow menu for actions that do not fit in the selection toolbar.' },
+] as const;
+
+export const actionbarEvents = [
+  {
+    name: 'columm-filters-set',
+    description: 'The user saves changes to column visibility.',
+    detail: 'columnsHidden: the hidden column identifiers.',
+  },
+  {
+    name: 'none-selected',
+    description: 'The selected count changes to zero.',
+    detail: 'selected: the current data-selected value.',
+  },
+  { name: 'search-change', description: 'The search field changes.', detail: 'search: the current search string.' },
+  {
+    name: 'search-keyup',
+    description: 'The user releases a key in the search field.',
+    detail: 'search: the current search string.',
+  },
+  { name: 'search-submit', description: 'The search form is submitted.', detail: 'search: the current search string.' },
+  {
+    name: 'selected',
+    description: 'The selected count changes to a nonzero value.',
+    detail: 'selected: the current data-selected value.',
+  },
+  {
+    name: 'switch-view',
+    description: 'The user chooses another view.',
+    detail: 'view: the selected view button text.',
+  },
+] as const;
+
+export const actionbarCssVariables = [
+  { name: '--actionbar-radius', description: 'Sets the top corner radii of the action bar.' },
+  { name: '--border-radius', description: 'Sets the radius used for rounded action bar edges.' },
+  { name: '--selectall-opacity', description: 'Sets the opacity of the select-all controls.' },
+  { name: '--selectall-pe', description: 'Sets whether the select-all controls accept pointer interactions.' },
+] as const;

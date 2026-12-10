@@ -962,25 +962,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--leaderboard-height</th>
-              <td>
-                Set the height of the div that contains the leaderboard table. If smaller than the size of the content a
-                scroll bar is presented.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
 
     </Integration>
     <Integration component="rankings" heading="Rankings integration" />

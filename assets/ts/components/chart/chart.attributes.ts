@@ -107,3 +107,18 @@ export const chartAttributes = [
     description: 'Sets the y-intercept of the trend line.',
   },
 ] as const;
+
+export const chartCssVariables = [
+  { name: '--chart-colour-1', description: 'Sets palette colour 1 for the data series or categories that use it.' },
+  { name: '--chart-colour-10', description: 'Sets palette colour 10 for the data series or categories that use it.' },
+  { name: '--chart-colour-2', description: 'Sets palette colour 2 for the data series or categories that use it.' },
+  { name: '--chart-colour-3', description: 'Sets palette colour 3 for the data series or categories that use it.' },
+  { name: '--chart-colour-4', description: 'Sets palette colour 4 for the data series or categories that use it.' },
+  { name: '--chart-colour-5', description: 'Sets palette colour 5 for the data series or categories that use it.' },
+  { name: '--chart-colour-6', description: 'Sets palette colour 6 for the data series or categories that use it.' },
+  { name: '--chart-colour-7', description: 'Sets palette colour 7 for the data series or categories that use it.' },
+  { name: '--chart-colour-8', description: 'Sets palette colour 8 for the data series or categories that use it.' },
+  { name: '--chart-colour-9', description: 'Sets palette colour 9 for the data series or categories that use it.' },
+  { name: '--chart-height', description: 'Sets the default plot height.' },
+  { name: '--chart-height-lg', description: 'Sets the plot height in the wider layout.' },
+] as const;

@@ -1,7 +1,6 @@
 <script lang="ts" setup>
   import Integration from '../../Integration.vue';
 
-  import { table as events } from '../../../events.js';
 
   const props = withDefaults(defineProps<{ componentType?: string }>(), {
     componentType: 'table',
@@ -184,19 +183,12 @@
         to show all rows in the scroll area without pagination.
       </p>
     </template>
-    <template #dispatched-events>
-      <span v-html="events"></span>
-    </template>
-
     <template #criteria>
       <ul>
         <li>The pagination should only show when it it needed.</li>
         <li>The main row CTA should always be shown.</li>
         <li>The mobile view of the row should only show the basics until expanded</li>
       </ul>
-    </template>
-    <template #data-layer>
-      <span v-html="events"></span>
     </template>
   </Integration>
 </template>

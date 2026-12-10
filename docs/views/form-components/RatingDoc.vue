@@ -145,26 +145,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--mask</th>
-              <td>Override the default star SVG</td>
-            </tr>
-            <tr>
-              <th>--outline</th>
-              <td>Override the default star outline SVG</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
   </main>
 </template>

@@ -240,27 +240,6 @@
 `}}</code></pre>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default</th>
-              <td>The default slot is where any tasks within the milestone are rendered</td>
-            </tr>
-            <tr>
-              <th>Milestone Intro</th>
-              <td>The Milestone Intro slot is where the title and summary text for the milestone are rendered.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #attr>
         <table>
           <thead>
@@ -315,55 +294,6 @@
                 Adding the 'complete' class to the summary element of list item will turn the circle green with a tick
                 inside it.
               </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--milestone-panel-border</th>
-              <td>The border colour of the milestone panel.</td>
-            </tr>
-            <tr>
-              <th>--milestone-default-background</th>
-              <td>The default background colour of a milestone.</td>
-            </tr>
-            <tr>
-              <th>--milestone-future-background</th>
-              <td>The background colour of a milestone after the current milestone.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>milestone-item-opened</th>
-              <td>When one of the task items within the milestone has been opened</td>
-              <td>{ "event": "milestone-item-opened", "title": "Item summary title"}</td>
-            </tr>
-            <tr>
-              <th>milestone-item-closed</th>
-              <td>When one of the task items within the milestone has been closed</td>
-              <td>{ "event": "milestone-item-closed", "title": "Item summary title"}</td>
             </tr>
           </tbody>
         </table>

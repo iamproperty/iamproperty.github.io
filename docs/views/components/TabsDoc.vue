@@ -8,7 +8,6 @@
 
   import { RouterLink } from 'vue-router';
 
-  import { tabs as events } from '../../events.js';
 </script>
 
 <template>
@@ -426,24 +425,7 @@
       </template>
 
       <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (tabs)</th>
-              <td>The default slot is where the individual tab links or tab components are added.</td>
-            </tr>
-            <tr>
-              <th>Default (tab)</th>
-              <td>In the individual tab component, the default slot is where the tab content should be added.</td>
-            </tr>
-          </tbody>
-        </table>
+        <p>Place each tab panel's content after the summary inside its <code>details</code> element.</p>
       </template>
 
       <template #classes>
@@ -470,23 +452,6 @@
         </table>
       </template>
 
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--colour-tab-underline</th>
-              <td>The colour used for the underline when hovering over a tab, or when the tab is active.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #criteria>
         <ul>
           <li>Hovering over a tab should show an underline colour 60% of it's width.</li>
@@ -497,9 +462,6 @@
             them.
           </li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
 

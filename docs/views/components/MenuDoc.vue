@@ -8,7 +8,6 @@
   import headerImg from '../../img/cards-header.png';
   import Menu from '@/components/Menu/Menu.vue';
 
-  import { menu as events } from '../../events.js';
 </script>
 <template>
   <TrackEvents selector="iam-menu" :events="['open', 'closed']"></TrackEvents>
@@ -695,18 +694,11 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The menu should be keyboard controllable</li>
           <li>Child buttons and input fields should be kept extendable via JavaScript events</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
     <Versions pdf="/pdfs/menu.pdf">

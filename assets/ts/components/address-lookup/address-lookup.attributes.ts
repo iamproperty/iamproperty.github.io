@@ -127,3 +127,34 @@ export const addressLookupParts = [
   { name: 'remove-button', description: 'Remove button shown with the current address summary.' },
   { name: 'suffix', description: 'Search icon button next to the postcode input.' },
 ] as const;
+
+export const addressLookupSlots = [
+  { name: '', description: 'Fields for entering an address manually.' },
+  { name: 'actions', description: 'Supplementary actions beside the manual-entry button.' },
+  { name: 'after', description: 'Content displayed after the manual-entry fields and lookup button.' },
+  { name: 'afterList', description: 'Content displayed after the matching addresses in the results list.' },
+  { name: 'beforeList', description: 'Content displayed before the matching addresses in the results list.' },
+  { name: 'hint', description: 'Help text displayed below the postcode results.' },
+  { name: 'prefilled', description: 'Address text shown in the prefilled address summary.' },
+  {
+    name: 'suffix',
+    description: 'Custom content marked with the suffix class, displayed in the postcode search button.',
+  },
+] as const;
+
+export const addressLookupEvents = [
+  { name: 'close-button-pressed', description: 'The control is cleared with its close button.' },
+  { name: 'switch-to-lookup', description: 'The user switches back to postcode lookup.' },
+  {
+    name: 'update-value',
+    description: 'An option is selected or the value is cleared.',
+    detail: 'value: the option value. text: its display text. Both are empty when cleared.',
+  },
+] as const;
+
+export const addressLookupCssVariables = [
+  { name: '--error-bg', description: 'Sets the background used for an invalid address lookup field.' },
+  { name: '--error-border', description: 'Sets the border colour used for an invalid address lookup field.' },
+  { name: '--error-display', description: 'Controls whether the address lookup validation message is displayed.' },
+  { name: '--req-display', description: 'Controls whether the required-field marker is displayed.' },
+] as const;

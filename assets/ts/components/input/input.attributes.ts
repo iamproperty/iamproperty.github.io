@@ -49,3 +49,16 @@ export const inputParts = [
   { name: 'suffix', description: 'Slot for content displayed after the form control.' },
   { name: 'wrapper', description: 'Layout container for the form control and its prefix and suffix.' },
 ] as const;
+
+export const inputSlots = [
+  { name: '', description: 'The input or other form control to wrap.' },
+  { name: 'prefix', description: 'Content shown before the control, such as an icon or unit.' },
+  { name: 'suffix', description: 'Content shown after the control, such as an icon or action.' },
+] as const;
+
+export const inputCssVariables = [
+  { name: '--input-fs', description: 'Sets the font size of the input.' },
+  { name: '--input-lh', description: 'Sets the line height of the input.' },
+  { name: '--input-max-width', description: 'Sets the maximum width of the input wrapper.' },
+  { name: '--input-padding-block', description: 'Sets the vertical padding around the input.' },
+] as const;

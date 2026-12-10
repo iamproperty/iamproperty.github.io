@@ -1,11 +1,17 @@
+/**
+ * Finds class variants that apply to component hosts. Sass is compiled in memory so the
+ * selector walker sees the final selectors after nesting, mixins and imports are resolved.
+ */
 const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 const postcss = require('postcss');
 const selectorParser = require('postcss-selector-parser');
 const sass = require('sass');
+const { createVariableScanner } = require('./component-css-variables.cjs');
 
-// These classes reflect control state or are added by the component at runtime.
+// Keep internal state classes out of the public reference even if they match the host.
+// Add to this list when a new state class is detected as a public variant.
 const stateClasses = new Set([
   'active',
   'animating',
@@ -56,9 +62,12 @@ const stateClasses = new Set([
   'was-validated',
 ]);
 
+// These table hosts use the shared .table--component selector for some variants.
 const tableComponents = ['table', 'table-advanced', 'table-ajax', 'table-basic', 'table-data'];
 
 function compounds(selector) {
+  // A combinator separates elements. In iam-card.featured .title, only featured
+  // is on the card, so the two sets of selectors must be evaluated separately.
   const result = [[]];
   for (const node of selector.nodes) {
     if (node.type === 'combinator') result.push([]);
@@ -68,6 +77,8 @@ function compounds(selector) {
 }
 
 function alternatives(nodes) {
+  // Expand positive alternatives such as :host(:is(.compact, .wide)) into separate candidates.
+  // Keep :host as the element marker and leave :not() and :has() arguments untouched.
   return nodes.reduce(
     (variants, node) => {
       if (node.type === 'pseudo' && [':is', ':where', ':host'].includes(node.value) && node.nodes?.length) {
@@ -89,6 +100,7 @@ function getClassName(node) {
     ['*=', '^='].includes(node.operator) &&
     /^[\w-]+-$/.test(node.value)
   ) {
+    // Represent selectors such as [class*='colour-'] as a class family in the reference.
     return `${node.value}*`;
   }
   return undefined;
@@ -100,16 +112,17 @@ function isComponentClass(name) {
   );
 }
 
-function collectComponentClasses(sassRoot, componentSources) {
+function collectComponentStyles(sassRoot, componentSources) {
   const components = [...componentSources.keys()];
   const tags = new Map(components.map((component) => [`iam-${component}`, component]));
   const classes = new Map(components.map((component) => [component, new Set()]));
   const loadedGlobalFiles = new Set();
   const stylesheets = new Map();
   const componentStyles = path.join(sassRoot, 'components');
+  const variableScanner = createVariableScanner(components);
 
   function scan(file, shadowComponent) {
-    // Temporary CLI fixtures and consumers can supply only their component Sass files.
+    // Stylesheets are optional. Cache the compiled CSS because several components share files.
     if (!fs.existsSync(file)) return;
     if (!stylesheets.has(file)) {
       const { css, loadedUrls } = sass.compile(file, { logger: sass.Logger.silent });
@@ -118,10 +131,16 @@ function collectComponentClasses(sassRoot, componentSources) {
     const { stylesheet, loadedUrls } = stylesheets.get(file);
     if (!shadowComponent) loadedUrls.forEach((url) => loadedGlobalFiles.add(fileURLToPath(url)));
     stylesheet.walkRules((rule) => {
-      if (!/:host|iam-|\.table--component|\.tabs\b/.test(rule.selector)) return;
-      for (const selector of selectorParser().astSync(rule.selector).nodes) {
-        for (const compound of compounds(selector)) {
+      if (!shadowComponent) variableScanner.scanGlobalDefaults(rule);
+      const targetsForVariables = new Map(shadowComponent ? [[shadowComponent, false]] : []);
+      const selectors = /:host|iam-|\.table--component|\.tabs\b/.test(rule.selector)
+        ? selectorParser().astSync(rule.selector).nodes
+        : [];
+      for (const selector of selectors) {
+        const selectorCompounds = compounds(selector);
+        for (const [index, compound] of selectorCompounds.entries()) {
           for (const nodes of alternatives(compound)) {
+            // Recognise the shadow host, custom-element tag, and the repo's host class aliases.
             const targets = new Set();
             for (const node of nodes) {
               if (node.type === 'pseudo' && node.value === ':host' && shadowComponent) targets.add(shadowComponent);
@@ -134,19 +153,29 @@ function collectComponentClasses(sassRoot, componentSources) {
             }
             if (!targets.size) continue;
             const names = nodes.map(getClassName).filter(Boolean);
-            for (const target of targets) for (const name of names) classes.get(target).add(name);
+            for (const target of targets) {
+              for (const name of names) classes.get(target).add(name);
+              const isHost =
+                index === selectorCompounds.length - 1 &&
+                !nodes.some((node) => node.type === 'pseudo' && node.value.startsWith('::'));
+              targetsForVariables.set(target, isHost || targetsForVariables.get(target));
+            }
           }
         }
       }
+      for (const [target, isHost] of targetsForVariables) variableScanner.scan(rule, target, isHost);
     });
   }
 
+  // Start with the global bundle, then check standalone global sheets it did not already load.
   scan(path.join(sassRoot, 'main.scss'));
-  if (!fs.existsSync(componentStyles)) return classes;
+  if (!fs.existsSync(componentStyles)) return { classes, variables: variableScanner.variables() };
   for (const file of fs.readdirSync(componentStyles)) {
     const filename = path.join(componentStyles, file);
     if (/\.(global|preload|config)\.(scss|css)$/.test(file) && !loadedGlobalFiles.has(filename)) scan(filename);
   }
+  // Pass the owning component for shadow styles so :host has a concrete target. Include
+  // stylesheets referenced in the component source, which can have a different filename.
   for (const [component, source] of componentSources) {
     const filenames = new Set([component, `${component}.component`]);
     for (const [, sheet] of source.matchAll(/css\/components\/([\w.-]+)\.css/g)) filenames.add(sheet);
@@ -156,7 +185,7 @@ function collectComponentClasses(sassRoot, componentSources) {
     }
   }
 
-  return classes;
+  return { classes, variables: variableScanner.variables() };
 }
 
-module.exports = { collectComponentClasses, isComponentClass };
+module.exports = { collectComponentStyles, isComponentClass };

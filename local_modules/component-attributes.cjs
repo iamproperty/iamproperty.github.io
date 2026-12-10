@@ -1,13 +1,21 @@
+/**
+ * Refreshes the reference exports in each component's adjacent .attributes.ts file.
+ * gen:attributes refreshes the full reference. Focused commands refresh slots, events or CSS variables.
+ * Detection lives in collectAttributes and the two scanner modules. The update functions merge
+ * those findings with the existing TypeScript so hand-written guidance can stay in the reference.
+ */
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const prettier = require('prettier');
-const { collectComponentClasses, isComponentClass } = require('./component-classes.cjs');
-const { collectComponentParts } = require('./component-parts.cjs');
+const { collectComponentStyles, isComponentClass } = require('./component-classes.cjs');
+const { collectComponentEvents } = require('./component-events.cjs');
+const { collectShadowReferences } = require('./component-shadow.cjs');
 
 const componentRoot = path.resolve(__dirname, '../assets/ts/components');
 const begin = '  // BEGIN GENERATED ATTRIBUTES';
 const end = '  // END GENERATED ATTRIBUTES';
+// Extend this list to recognise another method that reads an attribute from the component host.
 const readMethods = new Set(['getAttribute', 'hasAttribute', 'getAttributeNode']);
 
 function unwrap(node) {
@@ -36,6 +44,7 @@ function isPropertyRead(node) {
 }
 
 function collectAttributes(source, checker, classes) {
+  // Keep every kind of use. A name used only with hasAttribute is a presence flag.
   const attributes = new Map();
   const scanned = new Map();
 
@@ -56,6 +65,7 @@ function collectAttributes(source, checker, classes) {
     if (!value) return undefined;
     if (ts.isStringLiteralLike(value)) return value.text;
     if (!ts.isIdentifier(value)) return undefined;
+    // Resolve simple constants and literal arguments carried into a shared helper.
     const [declaration] = declarations(value);
     if (parameterValues?.has(declaration)) return parameterValues.get(declaration);
     const initializer = declaration && ts.isVariableDeclaration(declaration) && unwrap(declaration.initializer);
@@ -64,11 +74,15 @@ function collectAttributes(source, checker, classes) {
 
   function scan(declaration, hostPositions = [], thisIsHost = false, argumentValues = []) {
     if (!declaration.body) return;
+    // A helper can be reused with different host arguments or attribute names. Track each
+    // combination so recursive calls terminate while separate uses remain discoverable.
     const key = JSON.stringify([thisIsHost, hostPositions, argumentValues]);
     if (!scanned.has(declaration)) scanned.set(declaration, new Set());
     if (scanned.get(declaration).has(key)) return;
     scanned.get(declaration).add(key);
 
+    // Follow reads on the custom element, including aliases such as const host = this.
+    // Only reads on the host contribute to this component's API.
     const aliases = new Set(hostPositions.map((index) => declaration.parameters[index]?.name).filter(Boolean));
     const parameterValues = new Map(
       declaration.parameters.map((parameter, index) => [parameter, argumentValues[index]])
@@ -96,6 +110,7 @@ function collectAttributes(source, checker, classes) {
             );
           }
           const receiver = unwrap(callee.expression);
+          // Behavioural variants such as accordion--keep-open can be used only in TypeScript.
           if (
             callee.name.text === 'contains' &&
             ts.isPropertyAccessExpression(receiver) &&
@@ -106,6 +121,7 @@ function collectAttributes(source, checker, classes) {
             if (name?.includes('--') && isComponentClass(name)) classes.add(name);
           }
         }
+        // Follow named helpers that receive the host. This also resolves imported functions.
         const positions = node.arguments.flatMap((argument, index) => (isHost(argument) ? [index] : []));
         if (positions.length && ts.isIdentifier(callee)) {
           for (const target of declarations(callee)) {
@@ -122,6 +138,7 @@ function collectAttributes(source, checker, classes) {
         }
       }
 
+      // Map reads such as host.dataset.pageSize back to the HTML name data-page-size.
       if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
         const receiver = unwrap(node.expression);
         if (
@@ -144,6 +161,7 @@ function collectAttributes(source, checker, classes) {
 
   for (const statement of source.statements.filter(ts.isClassDeclaration)) {
     for (const member of statement.members) {
+      // Read literal observedAttributes lists in either a static getter or a field.
       if (propertyName(member.name) === 'observedAttributes') {
         const values = ts.isGetAccessorDeclaration(member)
           ? (member.body?.statements.filter(ts.isReturnStatement).map((statement) => statement.expression) ?? [])
@@ -160,6 +178,8 @@ function collectAttributes(source, checker, classes) {
   return attributes;
 }
 
+// Parse the export without executing the reference file. Array positions let writers patch only
+// the generated content and leave adjacent exports and hand-written rows in place.
 function readReferenceArray(source, filename, exportName, optional = false) {
   const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   const declaration = parsed.statements
@@ -179,16 +199,24 @@ function attributeProperty(entry, name) {
   return entry.properties.find((property) => ts.isPropertyAssignment(property) && propertyName(property.name) === name);
 }
 
-function formatStyleEntries(names, existing) {
+function formatReferenceEntries(names, existing, preserveManual = false) {
+  // Carry the full existing object forward for each matching name, including its description.
+  // Slots and events can opt into manual entries for names that need runtime context.
   const existingEntries = new Map();
+  const allNames = new Set(names);
   if (existing && ts.isArrayLiteralExpression(existing)) {
     for (const entry of existing.elements) {
       const name = attributeProperty(entry, 'name')?.initializer;
-      if (name && ts.isStringLiteralLike(name)) existingEntries.set(name.text, entry.getText());
+      if (name && ts.isStringLiteralLike(name)) {
+        existingEntries.set(name.text, entry.getText());
+        if (preserveManual && attributeProperty(entry, 'manual')?.initializer.kind === ts.SyntaxKind.TrueKeyword) {
+          allNames.add(name.text);
+        }
+      }
     }
   }
 
-  const entries = [...names]
+  const entries = [...allNames]
     .sort((a, b) => a.localeCompare(b))
     .map((name) => {
       return existingEntries.get(name) ?? JSON.stringify({ name, description: '' });
@@ -203,7 +231,7 @@ async function updateClassAttribute(source, filename, exportName, classes, forma
     return name && ts.isStringLiteralLike(name) && name.text === 'class';
   });
   const existingClasses = entry && attributeProperty(entry, 'classes')?.initializer;
-  const values = formatStyleEntries(classes, existingClasses);
+  const values = formatReferenceEntries(classes, existingClasses);
   let entrySource = `{
     name: 'class',
     type: 'String',
@@ -212,6 +240,7 @@ async function updateClassAttribute(source, filename, exportName, classes, forma
   }`;
 
   if (entry) {
+    // Update the list of class variants inside the class row while retaining the row's wording.
     const entryStart = entry.getStart();
     entrySource = existingClasses
       ? source.slice(entryStart, existingClasses.getStart()) + values + source.slice(existingClasses.end, entry.end)
@@ -221,6 +250,7 @@ async function updateClassAttribute(source, filename, exportName, classes, forma
           .replace(/,?$/, ',') + `\n    classes: ${values},\n  }`;
   }
 
+  // Format the row in a temporary array so it gets the same indentation as the reference.
   const formatted = await prettier.format(`const rows = [\n${entrySource},\n];`, {
     ...formatOptions,
     parser: 'typescript',
@@ -236,9 +266,12 @@ async function updateClassAttribute(source, filename, exportName, classes, forma
 
 async function updateReference(original, filename, exportName, attributes, classes, formatOptions) {
   const newline = original?.includes('\r\n') ? '\r\n' : '\n';
-  const source =
-    original?.replaceAll('\r\n', '\n') ??
-    `/** Attribute reference for this component. Review inferred entries before using them as API documentation. */\nexport const ${exportName} = [\n] as const;\n`;
+  const existing = original?.replaceAll('\r\n', '\n') ?? '';
+  const source = readReferenceArray(existing, filename, exportName, true)
+    ? existing
+    : `/** Attribute reference for this component. Review inferred entries before using them as API documentation. */\nexport const ${exportName} = [\n] as const;\n${existing ? '\n' + existing : ''}`;
+  // Remove the previous generated block before collecting hand-written names. An entry moved
+  // outside the markers takes precedence over a newly inferred entry with the same name.
   const start = source.indexOf(`\n${begin}\n`);
   const finish = source.indexOf(`\n${end}\n`);
   if ((start === -1) !== (finish === -1) || (start !== -1 && finish < start)) {
@@ -294,31 +327,43 @@ async function updateReference(original, filename, exportName, attributes, class
   return result.replaceAll('\n', newline);
 }
 
-async function updatePartsReference(source, filename, exportName, parts, formatOptions) {
+async function updateNamedReference(source, filename, exportName, names, formatOptions, preserveManual = false) {
   const existing = readReferenceArray(source, filename, exportName, true);
-  if (!existing && !parts.size) return source;
+  if (!existing && !names.size) return source;
 
   const newline = source.includes('\r\n') ? '\r\n' : '\n';
-  const values = formatStyleEntries(parts, existing);
+  const values = formatReferenceEntries(names, existing, preserveManual);
   const formatted = await prettier.format(`export const ${exportName} = ${values} as const;`, {
     ...formatOptions,
     parser: 'typescript',
     endOfLine: 'lf',
   });
-  if (!existing) return source.trimEnd() + newline + newline + formatted.replaceAll('\n', newline);
+  if (!existing) {
+    const declaration = formatted.replaceAll('\n', newline);
+    return source.trimEnd() ? source.trimEnd() + newline + newline + declaration : declaration;
+  }
 
+  // For a parts or slots export that already exists, replace only its array value.
   const array = readReferenceArray(formatted, filename, exportName);
   return source.slice(0, existing.getStart()) + array.getText().replaceAll('\n', newline) + source.slice(existing.end);
 }
 
 async function main() {
   const check = process.argv.includes('--check');
+  const slotsOnly = process.argv.includes('--slots-only');
+  const eventsOnly = process.argv.includes('--events-only');
+  const variablesOnly = process.argv.includes('--css-variables-only');
+  const fullReference = !slotsOnly && !eventsOnly && !variablesOnly;
   const files = ts.sys.readDirectory(componentRoot, ['.ts'], undefined, ['**/*.component.ts']).sort();
   const program = ts.createProgram(files, { noLib: true, types: [], moduleResolution: ts.ModuleResolutionKind.Node10 });
-  const components = new Map(
-    files.map((file) => [path.basename(file, '.component.ts'), program.getSourceFile(file).text])
-  );
-  const classes = collectComponentClasses(path.resolve(__dirname, '../assets/sass'), components);
+  // Slot and event discovery use TypeScript directly, so focused runs can skip Sass.
+  const styles =
+    fullReference || variablesOnly
+      ? collectComponentStyles(
+          path.resolve(__dirname, '../assets/sass'),
+          new Map(files.map((file) => [path.basename(file, '.component.ts'), program.getSourceFile(file).text]))
+        )
+      : undefined;
   const checker = program.getTypeChecker();
   const formatOptions = await prettier.resolveConfig(path.resolve(__dirname, '../package.json'));
   const updates = [];
@@ -328,22 +373,46 @@ async function main() {
     const filename = path.join(path.dirname(file), `${component}.attributes.ts`);
     const exportName = component.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
     const original = fs.existsSync(filename) ? fs.readFileSync(filename, 'utf8') : undefined;
-    const componentClasses = classes.get(component);
     const source = program.getSourceFile(file);
-    const attributes = collectAttributes(source, checker, componentClasses);
-    const parts = collectComponentParts(source, checker);
-    const reference = await updateReference(
-      original,
-      filename,
-      `${exportName}Attributes`,
-      attributes,
-      componentClasses,
-      formatOptions
-    );
-    const updated = await updatePartsReference(reference, filename, `${exportName}Parts`, parts, formatOptions);
-    if (updated !== original) updates.push({ filename, updated });
+    let reference = original ?? '';
+    if (fullReference) {
+      const componentClasses = styles.classes.get(component);
+      const attributes = collectAttributes(source, checker, componentClasses);
+      reference = await updateReference(
+        original,
+        filename,
+        `${exportName}Attributes`,
+        attributes,
+        componentClasses,
+        formatOptions
+      );
+    }
+    if (fullReference || slotsOnly) {
+      const { parts, slots } = collectShadowReferences(source, checker);
+      if (fullReference) {
+        reference = await updateNamedReference(reference, filename, `${exportName}Parts`, parts, formatOptions);
+      }
+      reference = await updateNamedReference(reference, filename, `${exportName}Slots`, slots, formatOptions, true);
+    }
+    if (fullReference || eventsOnly) {
+      const events = collectComponentEvents(source, checker);
+      reference = await updateNamedReference(reference, filename, `${exportName}Events`, events, formatOptions, true);
+    }
+    if (styles) {
+      const variables = styles.variables.get(component);
+      reference = await updateNamedReference(
+        reference,
+        filename,
+        `${exportName}CssVariables`,
+        variables,
+        formatOptions,
+        true
+      );
+    }
+    if (reference !== (original ?? '')) updates.push({ filename, updated: reference });
   }
 
+  // Collect every change before writing. Check mode reports the same changes without saving them.
   if (!check) {
     for (const { filename, updated } of updates) fs.writeFileSync(filename, updated);
   } else if (updates.length) {

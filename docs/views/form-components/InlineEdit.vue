@@ -1,5 +1,4 @@
 <script setup>
-  import { carousel as events } from '../../events.js';
   import Integration from '../Integration.vue';
 
   function saveValue(event) {

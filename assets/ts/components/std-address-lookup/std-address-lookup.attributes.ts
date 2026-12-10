@@ -123,3 +123,18 @@ export const stdAddressLookupAttributes = [
     description: 'Overrides the label for the saved-address option.',
   },
 ] as const;
+
+export const stdAddressLookupEvents = [
+  { name: 'address-known', description: 'The user clears the address unknown checkbox.' },
+  { name: 'address-unknown', description: 'The user checks the address unknown checkbox.' },
+  {
+    name: 'open-manual',
+    description: 'Manual address entry is opened.',
+    detail: 'Listen on the nested iam-address-lookup.',
+  },
+  {
+    name: 'search',
+    description: 'The postcode search is requested.',
+    detail: 'Listen on the nested iam-address-lookup.',
+  },
+] as const;

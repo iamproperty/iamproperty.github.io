@@ -1,10 +1,16 @@
+/**
+ * Finds CSS parts and slots in a component's TypeScript templates and referenced helpers.
+ * The scan reads static source. It can pick up literal names in conditional branches without
+ * constructing a DOM or running the component.
+ */
 const ts = require('typescript');
+const { visitComponentSource } = require('./component-source.cjs');
 
 const partName = /^-?[a-z_][\w-]*$/i;
 
-function collectComponentParts(source, checker) {
+function collectShadowReferences(source, checker) {
   const parts = new Set();
-  const visited = new Set();
+  const slots = new Set();
   let hasShadowRoot = false;
 
   function add(value) {
@@ -12,6 +18,8 @@ function collectComponentParts(source, checker) {
   }
 
   function addForwarded(value) {
+    // exportparts accepts a comma-separated list of inner names or inner: outer aliases.
+    // Document the name a consumer can target on this host.
     for (const entry of value.split(',')) {
       const names = entry.trim().split(/\s*:\s*/);
       if (names.length <= 2 && names.every((name) => partName.test(name))) add(names.at(-1));
@@ -19,28 +27,36 @@ function collectComponentParts(source, checker) {
   }
 
   function readMarkup(value) {
+    // Only inspect opening tags. Selectors that query a part or slot are not declarations.
     const markup = value.replace(/<!--[\s\S]*?-->/g, '');
-    for (const [tag] of markup.matchAll(/<[a-z][\w:-]*(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)) {
-      for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(
+    for (const [tag, element] of markup.matchAll(/<([a-z][\w:-]*)(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)) {
+      const isSlot = element.toLowerCase() === 'slot';
+      let slotName = '';
+      for (const [, attributeName, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(
         /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g
       )) {
+        const name = attributeName.toLowerCase();
         const attribute = doubleQuoted ?? singleQuoted ?? unquoted;
         if (name === 'part' && attribute) add(attribute);
         if (name === 'exportparts' && attribute) addForwarded(attribute);
+        if (isSlot && name === 'name') slotName = attribute ?? '';
       }
+      // An empty name represents a default slot. The interpolation marker below identifies
+      // slot names that need a hand-written manual entry if they are part of the public API.
+      if (isSlot && !slotName.includes('~')) slots.add(slotName);
     }
   }
 
-  function visit(node) {
-    if (visited.has(node)) return;
-    visited.add(node);
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
-
+  visitComponentSource(source, checker, (node) => {
     if (ts.isStringLiteralLike(node)) readMarkup(node.text);
     if (ts.isTemplateExpression(node)) {
+      // Preserve static attributes on either side of interpolations, such as part="image"
+      // in a tag with a dynamic src. Child expressions are still visited separately.
       readMarkup(node.head.text + node.templateSpans.map((span) => `~${span.literal.text}`).join(''));
     }
 
+    // Some parts are assigned after the template is rendered. Extend this branch to recognise
+    // another DOM API that adds parts using literal names.
     if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
       const { expression: receiver, name } = node.expression;
       const [first, second] = node.arguments;
@@ -60,27 +76,10 @@ function collectComponentParts(source, checker) {
         for (const value of values) if (value && ts.isStringLiteralLike(value)) add(value.text);
       }
     }
+  });
 
-    if (ts.isIdentifier(node)) {
-      const symbol = checker.getSymbolAtLocation(node);
-      const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-      for (const declaration of target?.declarations ?? []) {
-        const file = declaration.getSourceFile();
-        // Nested components expose their own parts unless the host explicitly forwards them.
-        if (
-          !file.isDeclarationFile &&
-          file.fileName !== source.fileName &&
-          !/\.(component|attributes)\.ts$/.test(file.fileName)
-        ) {
-          visit(declaration);
-        }
-      }
-    }
-    ts.forEachChild(node, visit);
-  }
-
-  visit(source);
-  return hasShadowRoot ? parts : new Set();
+  // Light DOM wrappers can contain similar markup without owning slots or parts themselves.
+  return hasShadowRoot ? { parts, slots } : { parts: new Set(), slots: new Set() };
 }
 
-module.exports = { collectComponentParts };
+module.exports = { collectShadowReferences };

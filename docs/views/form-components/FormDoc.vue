@@ -57,28 +57,7 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>checkbox-limit-reached</th>
-              <td>When a user has selected the max limited number of checkboxes</td>
-              <td>{ detail: {event: 'checkbox-limit-reached', limit: i, element: '#test'} }</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
 
-      <template #data-layer>
-        <span v-html="events"></span>
-      </template>
     </Integration>
 
     <Versions>

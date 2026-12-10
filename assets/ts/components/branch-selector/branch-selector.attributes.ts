@@ -21,3 +21,7 @@ export const branchSelectorAttributes = [
 export const branchSelectorParts = [
   { name: 'dropdown', description: 'Popover panel containing the available branch options.' },
 ] as const;
+
+export const branchSelectorSlots = [
+  { name: '', description: 'Available branch options shown by the selector.' },
+] as const;

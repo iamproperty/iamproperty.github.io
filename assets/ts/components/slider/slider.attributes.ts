@@ -7,3 +7,7 @@ export const sliderAttributes = [
     classes: [],
   },
 ] as const;
+
+export const sliderSlots = [
+  { name: '', description: 'Minimum and maximum inputs used to set the selected range.' },
+] as const;

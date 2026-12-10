@@ -217,60 +217,6 @@
         </table>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (body)</th>
-              <td>The default slot adds content to the body of the card.</td>
-            </tr>
-            <tr>
-              <th>head</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>badges</th>
-              <td>Usually the top of the card but in the instance of the video card its located at the bottom.</td>
-            </tr>
-            <tr>
-              <th>footer</th>
-              <td>The bottom of card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--card-left-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-right-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-head-height</th>
-              <td>Controls the height of the head.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #watched-attrs>
         <table>
           <thead>

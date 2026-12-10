@@ -84,3 +84,28 @@ export const tableBasicParts = [
   { name: 'pagination', description: 'Default pagination element inside the pagination slot.' },
   { name: 'wrapper', description: 'Scrollable wrapper surrounding the slotted table.' },
 ] as const;
+
+export const tableBasicSlots = [
+  { name: '', description: 'Table element displayed inside the scrollable wrapper.' },
+  { name: 'before', description: 'Content shown above the table, below the applied filters.' },
+  { name: 'pagination', description: 'Custom pagination component. The table supplies its own pagination by default.' },
+] as const;
+
+export const tableBasicEvents = [
+  {
+    name: 'row-expanded',
+    description: 'The user toggles the additional details for a table row.',
+    detail: 'row: the row index.',
+  },
+  { name: 'update-page', description: 'The current page changes.', detail: 'page: the new page number.' },
+  { name: 'update-show', description: 'The display count changes.', detail: 'show: the new display count.' },
+] as const;
+
+export const tableBasicCssVariables = [
+  { name: '--row-bg', description: 'Sets the table row background used behind fixed columns.' },
+  { name: '--table__container-display', description: 'Controls the display mode of the table container.' },
+  {
+    name: '--table-width',
+    description: 'Sets the table width used by the scroll wrapper when the table is displayed as a block.',
+  },
+] as const;
