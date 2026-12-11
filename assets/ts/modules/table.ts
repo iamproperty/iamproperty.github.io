@@ -1398,6 +1398,7 @@ export const cleanFilterValues = (filters): Array<any> => {
   filters.forEach((filter) => {
     let filterValue = filter.value;
 
+    console.log('Initial filter value:', filterValue);
     // Make sure this call stays before any other processing of the filter value
     // as it determines if the filter is a "Does not equal" type based on the leading "-"
     if(filterValue?.startsWith("-") || filterValue?.startsWith("not+")){
