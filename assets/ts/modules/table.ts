@@ -1400,9 +1400,9 @@ export const cleanFilterValues = (filters): Array<any> => {
 
     // Make sure this call stays before any other processing of the filter value
     // as it determines if the filter is a "Does not equal" type based on the leading "-"
-    if(filterValue?.startsWith("-")){
+    if(filterValue?.startsWith("-") || filterValue?.startsWith("not+")){
       filter.operator = 'Does not equal';
-      filterValue = filterValue.slice(1);
+      filterValue = filterValue.startsWith("-") ? filterValue.slice(1) : filterValue.slice(4);
     }
 
     if(filterValue?.startsWith("[")){
