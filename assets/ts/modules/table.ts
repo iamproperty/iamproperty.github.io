@@ -1403,6 +1403,8 @@ export const cleanFilterValues = (filters): Array<any> => {
     if(filterValue?.startsWith("-") || filterValue?.startsWith("not+")){
       filter.operator = 'Does not equal';
       filterValue = filterValue.startsWith("-") ? filterValue.slice(1) : filterValue.slice(4);
+
+      console.log('hi');
     }
 
     if(filterValue?.startsWith("[")){
