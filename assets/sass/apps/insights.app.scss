@@ -75,6 +75,14 @@
   font-style: normal;
 }
 
+.wrapper {
+  min-height: 25rem;
+
+  &:has(iam-map) {
+    min-height: 50rem;
+  }
+}
+
 .insights-header {
   display: flex;
   justify-content: space-between;
@@ -137,7 +145,7 @@ iam-map {
 
   font-family: var(--font-body);
   min-height: 25rem;
-  
+
   > *{
     box-sizing: border-box;
     font-family: var(--font-body);
