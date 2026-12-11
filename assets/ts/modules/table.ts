@@ -1599,6 +1599,7 @@ export const updateHeadingFilters = (heading, dialog): void => {
     }
   });
 
+  console.log(cleanedFilters);
   heading.dataset.filters = JSON.stringify(cleanedFilters);
 };
 
@@ -1849,8 +1850,6 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
 
   filterButton.addEventListener('click', (event) => {
 
-
-    // TODO: Validate the inputs before updating the filters
 
     updateHeadingFilters(heading, filtersPopover);
     filterAdvancedTable(component, table, actionbar, pagination);
