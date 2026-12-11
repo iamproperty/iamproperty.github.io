@@ -23,6 +23,8 @@ class iamSTDNav extends HTMLElement {
   private tokenProvider?: NavigationTokenProvider;
   private request?: AbortController;
   private generation = 0;
+  private connectionGeneration = 0;
+  private navigationReady?: Promise<void>;
   private restoreVariables: Array<() => void> = [];
   private generatedNavigation: Element[] = [];
   private insightsButton?: Element;
@@ -79,7 +81,7 @@ class iamSTDNav extends HTMLElement {
   }
   set getAccessToken(provider: NavigationTokenProvider | undefined) {
     this.tokenProvider = provider;
-    if (this.isConnected) void this.refresh();
+    if (this.isConnected && this.navigationReady) void this.refresh();
   }
 
   // Call on sign-out/account switch, even when the provider function itself is unchanged.
@@ -99,6 +101,8 @@ class iamSTDNav extends HTMLElement {
     if (this.getAttribute('data-mode') === 'mock') {
 
       try {
+        await this.navigationReady;
+        if (!current()) return;
 
         if (isSecondary) {
 
@@ -167,73 +171,71 @@ class iamSTDNav extends HTMLElement {
     this.request = new AbortController();
     // #endregion
 
-    // #region Load the authenticated dashboard data if this is a secondary navigation component.
-    if (isSecondary) {
+    const signal = this.request.signal;
+    const navigationReady = this.navigationReady;
+    // Resolve one token per refresh so both requests use the same account.
+    const token = Promise.resolve().then(() => {
+      if (typeof this.tokenProvider !== 'function') throw new Error('Navigation token provider unavailable');
+      return this.tokenProvider();
+    });
+    const getAccessToken = (): Promise<string | null> => token;
+    let accessData: Awaited<ReturnType<typeof loadAuthenticatedUserData>>;
 
+    // Access must not wait for dashboards: they can be significantly slower.
+    const accessRequest = (async (): Promise<void> => {
       try {
-        if (typeof this.tokenProvider !== 'function') throw new Error('Navigation token provider unavailable');
+        const [userData] = await Promise.all([
+          loadAuthenticatedUserData(mode, this.getAttribute('data-product'), getAccessToken, signal),
+          navigationReady,
+        ]);
+        if (!current()) return;
 
-        const insightsData = await loadAuthenticatedDashboardData(
-          mode,
-          this.getAttribute('data-product'),
-          this.tokenProvider,
-          this.request.signal
-        );
-
-        if (insightsData.dashboards){
-
-          let insightsMenu = nav.shadowRoot.querySelector('#insights-menu');
-          if (!insightsMenu) {
-            nav.shadowRoot.querySelector('.container')?.insertAdjacentHTML('beforeend', this.insightsMenuHTML);
-            insightsMenu = nav.shadowRoot.querySelector('#insights-menu');
-            this.insightsEventsBound = false;
-          }
-          this.insightsMenu = insightsMenu;
-          populateInsightsMenu(insightsMenu, insightsData.dashboards);
-          if (!this.insightsEventsBound) {
-            insightsEvents(nav);
-            this.insightsEventsBound = true;
-          }
-        }
+        accessData = userData;
+        setEnabledLinks(nav, userData);
+        hideLinks(nav, userData);
+        setInsightsLinks(nav, mode, userData);
+        this.restoreVariables.push(bindNavigationVariables(userData.attributes));
+        this.setAttribute('data-access-context-status', 'loaded');
       } catch {
         if (current()) {
           this.setAttribute('data-access-context-status', 'error');
-          // No token or provider errors are exposed in event details or logs.
           this.dispatchEvent(new CustomEvent('navigation-access-error', { bubbles: true }));
         }
       }
-    }
-    // #endregion
+    })();
 
-    // #region Authentication and user data loading, including dashboard data for secondary navigation components
-    try {
+    const dashboardRequest = isSecondary ? (async (): Promise<void> => {
+      try {
+        const [insightsData] = await Promise.all([
+          loadAuthenticatedDashboardData(mode, this.getAttribute('data-product'), getAccessToken, signal),
+          navigationReady,
+        ]);
+        if (!current() || !insightsData.dashboards) return;
 
-      if (typeof this.tokenProvider !== 'function') throw new Error('Navigation token provider unavailable');
-      // Load the authenticated user data using the token provider and the current mode.
-      const userData = await loadAuthenticatedUserData(
-        mode,
-        this.getAttribute('data-product'),
-        this.tokenProvider,
-        this.request.signal
-      );
-
-      if (!current()) return;
-
-      setEnabledLinks(nav, userData);
-      hideLinks(nav, userData);
-      setInsightsLinks(nav, mode, userData);
-
-      this.restoreVariables.push(bindNavigationVariables(userData.attributes));
-      this.setAttribute('data-access-context-status', 'loaded');
-
-    } catch {
-      if (current()) {
-        this.setAttribute('data-access-context-status', 'error');
-        // No token or provider errors are exposed in event details or logs.
-        this.dispatchEvent(new CustomEvent('navigation-access-error', { bubbles: true }));
+        let insightsMenu = nav.shadowRoot.querySelector('#insights-menu');
+        if (!insightsMenu) {
+          nav.shadowRoot.querySelector('.container')?.insertAdjacentHTML('beforeend', this.insightsMenuHTML);
+          insightsMenu = nav.shadowRoot.querySelector('#insights-menu');
+          this.insightsEventsBound = false;
+        }
+        this.insightsMenu = insightsMenu;
+        insightsMenu.querySelectorAll('.group-title, [data-required-products]').forEach((element) => element.remove());
+        populateInsightsMenu(insightsMenu, insightsData.dashboards);
+        // Access may have arrived before the dashboard links existed.
+        setInsightsLinks(nav, mode, accessData ?? { attributes: { features: {} } });
+        if (!this.insightsEventsBound) {
+          insightsEvents(nav);
+          this.insightsEventsBound = true;
+        }
+      } catch {
+        if (current()) {
+          // Dashboard failures must not relock successfully resolved product links.
+          this.dispatchEvent(new CustomEvent('navigation-access-error', { bubbles: true }));
+        }
       }
-    }
-    // #endregion
+    })() : Promise.resolve();
+
+    await Promise.all([accessRequest, dashboardRequest]);
   }
 
   async connectedCallback(): Promise<void> {
@@ -289,54 +291,62 @@ class iamSTDNav extends HTMLElement {
       </svg>`;
     // #endregion
 
-    // #region Load in the navigation content
-    const schema = await loadNavData(mode);
-    if (!Array.isArray(schema)) throw new Error('Navigation schema unavailable');
-
-    // Remove existing navigation elements that are not the standard navigation or branch selector.
-    const selector = isSecondary
-      ? ':scope > [slot="secondary"]:not(iam-std-nav):not(iam-branch-selector):not(#insights-button)'
-      : ':scope > :not([slot]):not(iam-std-nav)';
-
-    nav.querySelectorAll(selector).forEach(
-      (element) => element.remove()
-    );
-
-    const template = document.createElement('template');
-    template.innerHTML = populateNav(
-      isSecondary ? schema : schema.filter((section) => section.attributes.title !== 'Learning and support'),
-      isSecondary ? 'secondary' : ''
-    );
-    this.generatedNavigation = Array.from(template.content.children);
-    this.before(template.content);
-    // #endregion
-
-    // #region Insights - the menu will be created in the refresh function, also the below link will be disabled and a new event listener will be added for it
-    if (isSecondary) {
-
-      nav.insertAdjacentHTML('beforeend',
-        /* HTML */ `<a href="${getNavigationEnvironment(mode).hub}/dashboard" target="_blank" slot="secondary" class="btn btn-action ms-2" id="insights-button">
-          <svg viewBox="0 0 130 130" preserveAspectRatio="xMinYMid meet">
-            <title>iam property insights</title>
-            ${this.oSVG}
-          </svg>
-          Insights
-        </a>`
-      );
-      this.insightsButton = nav.querySelector('#insights-button');
-    }
-    // #endregion
-
     // Recover a property assigned before the custom element was registered.
     if (Object.prototype.hasOwnProperty.call(this, 'getAccessToken')) {
       const provider = this.getAccessToken;
       delete this.getAccessToken;
       this.tokenProvider = provider;
     }
+
+    // Start schema and authenticated requests together. Only DOM updates wait
+    // for the schema; fetching access does not depend on rendering the links.
+    const connectionGeneration = ++this.connectionGeneration;
+    this.navigationReady = loadNavData(mode).then((schema) => {
+      if (!this.isConnected || connectionGeneration !== this.connectionGeneration) return;
+
+      if (!Array.isArray(schema)) throw new Error('Navigation schema unavailable');
+
+      // Remove existing navigation elements that are not the standard navigation or branch selector.
+      const selector = isSecondary
+        ? ':scope > [slot="secondary"]:not(iam-std-nav):not(iam-branch-selector):not(#insights-button)'
+        : ':scope > :not([slot]):not(iam-std-nav)';
+
+      nav.querySelectorAll(selector).forEach(
+        (element) => element.remove()
+      );
+
+      const template = document.createElement('template');
+      template.innerHTML = populateNav(
+        isSecondary ? schema : schema.filter((section) => section.attributes.title !== 'Learning and support'),
+        isSecondary ? 'secondary' : ''
+      );
+      this.generatedNavigation = Array.from(template.content.children);
+      this.before(template.content);
+      // #endregion
+
+      // #region Insights - the menu will be created in the refresh function, also the below link will be disabled and a new event listener will be added for it
+      if (isSecondary) {
+
+        nav.insertAdjacentHTML('beforeend',
+          /* HTML */ `<a href="${getNavigationEnvironment(mode).hub}/dashboard" target="_blank" slot="secondary" class="btn btn-action ms-2" id="insights-button">
+            <svg viewBox="0 0 130 130" preserveAspectRatio="xMinYMid meet">
+              <title>iam property insights</title>
+              ${this.oSVG}
+            </svg>
+            Insights
+          </a>`
+        );
+        this.insightsButton = nav.querySelector('#insights-button');
+      }
+      // #endregion
+
+    });
     await this.refresh();
   }
 
   disconnectedCallback(): void {
+    this.connectionGeneration++;
+    this.navigationReady = undefined;
     this.cancelPendingRequests();
     const nav = this.closest('iam-nav');
     if (nav) {

@@ -277,7 +277,7 @@ export const resetNavigationAccessState = (component, navigationNodes = [compone
     setEnabledLinks(node, noAccess);
     hideLinks(node, noAccess);
   });
-  if (includeInsights) setInsightsLinks(component, noAccess);
+  if (includeInsights) setInsightsLinks(component, undefined, noAccess);
 };
 
 export const populateInsightsMenu = (insightsMenu, dashboards): void => {
