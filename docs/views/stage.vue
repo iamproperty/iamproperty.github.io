@@ -314,23 +314,35 @@
           if (!active) return;
 
           const exportPrefix = name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-          const attributes = reference?.[`${exportPrefix}Attributes`] ?? [];
+          const componentAttributes = reference?.[`${exportPrefix}Attributes`] ?? [];
           const hasExample = Boolean(html?.trim());
           const template = document.createElement('template');
           template.innerHTML = hasExample ? html : '';
+          const options = new Map();
+          for (const element of template.content.querySelectorAll('[data-option][data-option-tag]')) {
+            const name = element.dataset.option;
+            const label = element.dataset.optionTag;
+            if (!name || !label || componentAttributes.some((attribute) => attribute.name === name)) continue;
+            if (element.dataset.optionType === 'text') {
+              options.set(name, { name, label, type: 'String', defaultValue: element.textContent.trim() });
+            } else {
+              options.set(name, { name, label, type: 'Presence' });
+            }
+          }
+          const attributes = [...componentAttributes, ...options.values()];
           const elements = template.content.querySelectorAll(tag);
           for (const element of elements) {
             const value = element.getAttribute('class');
             if (value) element.setAttribute('class', limitColourClasses(value));
           }
-          const defaults = Object.fromEntries(attributes.map(({ name }) => [name, elements[0]?.getAttribute(name)]));
+          const defaults = Object.fromEntries(componentAttributes.map(({ name }) => [name, elements[0]?.getAttribute(name)]));
 
           if (hasExample) await registerExampleComponents(template);
           if (!active) return;
-          loadedComponent = { name, tag, attributes, template: hasExample ? template : null, defaults };
+          loadedComponent = { name, tag, attributes, options, template: hasExample ? template : null, defaults };
         }
 
-        const { tag, attributes, template, defaults } = loadedComponent;
+        const { tag, attributes, options, template, defaults } = loadedComponent;
         // A shared configuration takes precedence over settings saved on this device.
         const useSaved = route.query.config === undefined;
         const values = readValues(useSaved ? savedConfiguration(name) : route.query.config, attributes);
@@ -351,8 +363,21 @@
 
         // Apply the settings to the example before its custom elements are created.
         const markup = template.cloneNode(true);
+        for (const element of markup.content.querySelectorAll('[data-option]')) {
+          const name = element.dataset.option;
+          const option = options.get(name);
+          if (!option) continue;
+          if (option.type === 'Presence') {
+            if (values[name] !== '') element.remove();
+          } else {
+            const text = values[name]?.trim();
+            if (text) element.textContent = text;
+            else element.remove();
+          }
+        }
         const elements = markup.content.querySelectorAll(tag);
         for (const [attribute, value] of Object.entries(values)) {
+          if (options.has(attribute)) continue;
           let attributeValue;
           try {
             attributeValue = value === null ? null : previewValue(attribute, value);
@@ -424,7 +449,7 @@
 
       <div v-for="attribute in formAttributes" :key="attribute.name">
         <label :for="`stage-config-${attribute.name}`"
-          >{{ attributeLabel(attribute.name) }}
+          >{{ attribute.label ?? attributeLabel(attribute.name) }}
           <input
             v-if="attribute.type === 'Presence'"
             :id="`stage-config-${attribute.name}`"

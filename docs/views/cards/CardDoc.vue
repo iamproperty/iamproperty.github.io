@@ -437,7 +437,30 @@ import Card from '@/components/Card/Card.vue';
 </template>` }}</code></pre>
       </template>
 
-
+      <template #criteria>
+        <ul class="mb-4">
+          <li>Activating a navigational card opens its intended page or modal.</li>
+          <li>
+            Navigational cards show a black drop shadow with a 6 px vertical offset, 12 px blur, and 15% opacity by
+            default. The shadow can be removed where the design calls for it.
+          </li>
+          <li>A header card displays a title and can display a description beneath it.</li>
+          <li>
+            A status card displays a colour block on the left using the colour for the relevant task status, such as
+            not started, in progress, incomplete, or complete.
+          </li>
+          <li>A feature card places an image or SVG above the title and description.</li>
+          <li>A text card with an SVG displays the illustration as part of the header card.</li>
+          <li>
+            A feature article card displays an image and article title. The description and reading time are optional.
+            When reading time is supplied, it appears with a clock icon.
+          </li>
+          <li>
+            The navigational card variants match the default, hover or focus, and active states shown on this page.
+          </li>
+          <li>Card content remains readable in the light, dark, and high contrast modes shown on this page.</li>
+        </ul>
+      </template>
     </Integration>
     <Versions pdf="/pdfs/navigational-card.pdf" jira="FEG-948">
       <table>

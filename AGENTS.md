@@ -83,6 +83,7 @@ For example, navigation-related work may involve:
 
 ## Testing Expectations
 
+- When writing or revising component acceptance criteria, use `$page-based-acceptance-criteria`.
 - For TypeScript module behavior, add or update `assets/ts/modules/*.test.ts`.
 - The custom test runner supplies lightweight DOM helpers in `assets/ts/modules/test-dom.ts`.
 - For Vue/package or docs-only changes, run the narrowest useful command first, then broader validation if the change has wider impact.
