@@ -1,9 +1,80 @@
 import { describe, expect, it } from './test.ts';
 import { createElement, installTestDom } from './test-dom.ts';
-import { createAppliedFilterButton, addSelectboxes, fixTableCells, indexRows, profileTableStep, setFixedCellsViaHeaders } from './table.ts';
+import {
+  addActionbarSelectionListeners,
+  addSelectboxes,
+  createAppliedFilterButton,
+  createFilterActions,
+  fixTableCells,
+  indexRows,
+  profileTableStep,
+  setFixedCellsViaHeaders,
+  setupPaginationControls,
+} from './table.ts';
 import { formatData } from './helpers.ts';
+import { appendFilterOptions, createFilterDialog, createFilterInput, createFilterOperator, labelFilterValue } from './table-filter-controls.ts';
 
 installTestDom();
+
+describe('Shared table controls', () => {
+  it('builds labelled filter controls and keeps option values as text', () => {
+    const dialog = createFilterDialog('--price-filter');
+    expect(dialog.getAttribute('popover') === 'auto');
+    expect(dialog.style.getPropertyValue('position-anchor') === '--price-filter');
+    const operator = createFilterOperator(['Less than', 'Between']);
+    const option = operator.children[0] as HTMLOptionElement;
+    expect(option.value === 'less than' && option.textContent === 'Less than');
+    const input = createFilterInput('price');
+    const label = labelFilterValue('Value', input, 'price');
+    expect(input.type === 'number');
+    expect(label.hasAttribute('data-filter-label'));
+    expect(label.querySelector('.prefix')?.getAttribute('aria-hidden') === 'true');
+    const list = document.createElement('datalist');
+    appendFilterOptions(list, ['<strong>Example</strong>']);
+    expect(list.children[0].textContent === '<strong>Example</strong>');
+  });
+
+  it('copies enabled pagination controls and leaves pagination state to the caller', () => {
+    const table = createElement('iam-table-data', { dataPageJump: '', dataItemCount: '', dataPage: '2' });
+    const pagination = createElement('iam-pagination', { dataPage: '1', dataPerPage: 'true' });
+    setupPaginationControls(table, pagination);
+    expect(pagination.getAttribute('data-page-jump') === 'true');
+    expect(pagination.getAttribute('data-item-count') === 'true');
+    expect(pagination.getAttribute('data-per-page') === 'true');
+    expect(pagination.getAttribute('data-page') === '1');
+  });
+
+  it('handles actionbar bulk selection and detaches listeners on abort', () => {
+    const actionbar = createElement('iam-actionbar');
+    const abort = new AbortController();
+    const calls: string[] = [];
+    addActionbarSelectionListeners(actionbar, () => { calls.push('all'); }, () => { calls.push('clear'); }, {
+      signal: abort.signal,
+    });
+    actionbar.dispatchEvent(new CustomEvent('selected', { detail: { selected: '2' } }));
+    actionbar.dispatchEvent(new CustomEvent('selected', { detail: { selected: 'all' } }));
+    actionbar.dispatchEvent(new Event('none-selected'));
+    abort.abort();
+    actionbar.dispatchEvent(new CustomEvent('selected', { detail: { selected: 'all' } }));
+    actionbar.dispatchEvent(new Event('none-selected'));
+    expect(calls.join() === 'all,clear');
+  });
+
+  it('provides an update button and adds reset only when supplied', () => {
+    const calls: string[] = [];
+    const update = (): void => { calls.push('update'); };
+    const reset = (): void => { calls.push('reset'); };
+    expect(createFilterActions(update).group.children.length === 1);
+    const { group, updateButton } = createFilterActions(update, reset);
+    const resetButton = group.children[1] as HTMLButtonElement;
+    expect(group.classList.contains('btn-group'));
+    expect(updateButton.type === 'button' && updateButton.textContent === 'Update');
+    expect(resetButton.type === 'button' && resetButton.textContent === 'Reset');
+    updateButton.click();
+    resetButton.click();
+    expect(calls.join() === 'update,reset');
+  });
+});
 
 describe('Shared applied-filter chip', () => {
   it('uses the existing presentation and an explicit removal button', () => {

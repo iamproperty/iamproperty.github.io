@@ -1,6 +1,20 @@
-import { createAppliedFilterButton } from './table';
+import {
+  addActionbarSelectionListeners,
+  createAppliedFilterButton,
+  createFilterActions,
+  setupPaginationControls,
+} from './table';
 import { activeFilter, comparableValue, filterOperators, filterSuggestions } from './table-data-columns';
 import { TableData, type DataColumn, type DataFilter, type RowId } from './table-data';
+import { ucfirst } from './helpers';
+import {
+  appendFilterOptions,
+  createFilterDialog,
+  createFilterInput,
+  createFilterOperator,
+  labelFilterOperator,
+  labelFilterValue,
+} from './table-filter-controls';
 
 const priceFormatter = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC' });
@@ -104,15 +118,11 @@ export class TableDataView {
       },
       options
     );
-    this.actionbar?.addEventListener(
-      'selected',
-      ((event: CustomEvent) => {
-        if (!this.syncing && event.detail.selected === 'all') this.selectAll();
-      }) as EventListener,
-      options
-    );
-    this.actionbar?.addEventListener(
-      'none-selected',
+    addActionbarSelectionListeners(
+      this.actionbar,
+      () => {
+        if (!this.syncing) this.selectAll();
+      },
       () => {
         if (!this.syncing) this.clearSelection();
       },
@@ -275,9 +285,7 @@ export class TableDataView {
       this.host.setAttribute('data-total', String(this.data.matching.length));
       this.host.setAttribute('data-page', String(page));
       this.host.setAttribute('data-show', String(size));
-      for (const flag of ['data-per-page', 'data-page-jump', 'data-item-count']) {
-        if (this.host.hasAttribute(flag)) this.pagination?.setAttribute(flag, 'true');
-      }
+      setupPaginationControls(this.host, this.pagination);
       this.pagination?.setAttribute('data-minimal', 'true');
       this.pagination?.setAttribute('data-total', String(this.data.matching.length));
       this.pagination?.setAttribute('data-show', String(size));
@@ -353,14 +361,11 @@ export class TableDataView {
     const anchor = `--${this.checkboxPrefix}-filter`;
     const previousAnchor = heading.style.getPropertyValue('anchor-name');
     heading.style.setProperty('anchor-name', anchor);
-    const dialog = document.createElement('dialog');
+    const dialog = createFilterDialog(anchor);
     this.filterDialog = dialog;
     dialog.id = `${this.checkboxPrefix}-filter`;
     dialog.dataset.columnKey = column.key;
-    dialog.className = 'dialog--inline-filter';
-    dialog.setAttribute('popover', 'auto');
     dialog.setAttribute('aria-label', `Filter ${column.label ?? column.key}`);
-    dialog.style.setProperty('position-anchor', anchor);
     button.setAttribute('aria-expanded', 'true');
     button.setAttribute('aria-controls', dialog.id);
     const cleanup = (): void => {
@@ -392,69 +397,23 @@ export class TableDataView {
     }> = [];
     definitions.forEach((filter, filterIndex) => {
       const fieldset = document.createElement('fieldset');
-      let type = filter.type || 'text';
-      if(heading.dataset.format) {
-        type = heading.dataset.format;
-      }
+      const type = heading.dataset.format || filter.type || 'text';
       const suggestions = filterSuggestions(this.data.records, column, filter);
-      const operator = document.createElement('select');
-      operator.className = 'mt-0 select--minimal';
-      operator.setAttribute('data-operator', '');
-      filterOperators(type).forEach((value) => {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value.charAt(0).toUpperCase() + value.slice(1);
-        operator.append(option);
-      });
-      operator.value = (filter.operator || filterOperators(type)[0]).toLowerCase();
-      const addLabel = (text: string, input: HTMLElement, valueField = false): HTMLLabelElement => {
-        const label = document.createElement('label');
-        label.className = valueField ? 'mb-0' : 'mb-0 text-heading w-100';
-        const caption = document.createElement('span');
-        caption.className = 'visually-hidden';
-        caption.textContent = text;
-        label.append(caption);
-        if (valueField) {
-          label.setAttribute('data-filter-label', '');
-          const wrapper = document.createElement('span');
-          if (type === 'price') {
-            const prefix = document.createElement('span');
-            prefix.className = 'prefix fa-regular fa-sterling-sign';
-            prefix.setAttribute('aria-hidden', 'true');
-            wrapper.append(prefix);
-          }
-          wrapper.append(input);
-          if (type === 'text' || type === 'date') {
-            const suffix = document.createElement('span');
-            suffix.className = `suffix ${type === 'date' ? 'fa-regular fa-calendar-days' : 'fa-solid fa-magnifying-glass'}`;
-            suffix.setAttribute('aria-hidden', 'true');
-            wrapper.append(suffix);
-          }
-          label.append(wrapper);
-        } else label.append(input);
-        fieldset.append(label);
-        return label;
-      };
-      addLabel('Operator', operator);
-      const first = document.createElement(type === 'select' ? 'select' : 'input');
+      const operators = filterOperators(type);
+      const operator = createFilterOperator(operators.map(ucfirst));
+      operator.value = (filter.operator || operators[0]).toLowerCase();
+      fieldset.appendChild(labelFilterOperator(operator));
+      const inputType = ['date', 'number', 'price'].includes(type) ? type : 'text';
+      const first = type === 'select' ? document.createElement('select') : createFilterInput(inputType);
       if (first instanceof HTMLSelectElement) {
         first.className = 'mt-0';
-        ['', ...suggestions].forEach((value) => {
-          const option = document.createElement('option');
-          option.value = value;
-          option.textContent = value === '' ? 'Any value' : value;
-          first.append(option);
-        });
+        appendFilterOptions(first, ['', ...suggestions], 'Any value');
       } else {
-        first.type = type === 'date' ? 'date' : type === 'number' || type === 'price' ? 'number' : 'text';
         first.step = 'any';
-        first.autocomplete = 'off';
       }
       first.autofocus = filterIndex === 0;
-      const second = document.createElement('input');
-      second.type = type === 'date' ? 'date' : type === 'number' || type === 'price' ? 'number' : 'text';
+      const second = createFilterInput(inputType);
       second.step = 'any';
-      second.autocomplete = 'off';
       const inputValue = (value: unknown): string => {
         if (value == null || value === '') return '';
         if (type === 'date') {
@@ -472,17 +431,12 @@ export class TableDataView {
           : [filter.value];
       first.value = inputValue(values[0]);
       second.value = inputValue(values[1]);
-      addLabel('Value', first, true);
-      const secondLabel = addLabel('To', second, true);
+      const secondLabel = labelFilterValue('To', second, type);
+      fieldset.append(labelFilterValue('Value', first, type), secondLabel);
       if (type !== 'select' && suggestions.length) {
         const list = document.createElement('datalist');
         list.id = `${dialog.id}-${filterIndex}-options`;
-        suggestions.forEach((value) => {
-          const option = document.createElement('option');
-          option.value = value;
-          option.textContent = value;
-          list.append(option);
-        });
+        appendFilterOptions(list, suggestions);
         first.setAttribute('list', list.id);
         second.setAttribute('list', list.id);
         fieldset.append(list);
@@ -539,24 +493,13 @@ export class TableDataView {
         updateFilters();
       }
     });
-    const buttons = document.createElement('div');
-    buttons.className = 'btn-group pt-1';
-    const update = document.createElement('button');
-    update.type = 'button';
-    update.setAttribute('data-filter-update', '');
-    update.addEventListener('click', updateFilters);
-    update.className = 'btn btn-action mb-0';
-    update.textContent = 'Update';
-    buttons.append(update);
-    if (definitions.some(activeFilter)) {
-      const reset = document.createElement('button');
-      reset.type = 'button';
-      reset.className = 'btn btn-action mb-0';
-      reset.textContent = 'Reset';
-      reset.addEventListener('click', () => apply(definitions.map((filter) => ({ ...filter, value: null }))));
-      buttons.append(reset);
-    }
-    dialog.append(buttons);
+    const resetFilters = (): void => apply(definitions.map((filter) => ({ ...filter, value: null })));
+    const { group, updateButton } = createFilterActions(
+      updateFilters,
+      definitions.some(activeFilter) ? resetFilters : undefined
+    );
+    updateButton.setAttribute('data-filter-update', '');
+    dialog.append(group);
     this.host.append(dialog);
     dialog.showPopover();
     controls[0]?.first.focus();
