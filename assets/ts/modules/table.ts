@@ -1229,6 +1229,7 @@ export const setupAdvancedTable = (component, table, actionbar, pagination, form
 
       const heading = event.target.closest('th[data-filters]');
 
+      console.log('Creating filter popover for heading:', heading);
       createFilterPopover(component, table, heading, actionbar, pagination);
     });
   });
