@@ -21,11 +21,13 @@ async function openBrowser(profile) {
   const chrome = spawn(binary, [
     '--headless', '--disable-gpu', '--no-first-run', '--disable-background-networking',
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
-  ], { stdio: 'ignore', windowsHide: true });
+  ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true, detached: process.platform !== 'win32' });
   const pending = new Map();
   let launchError;
+  let stderr = '';
   let socket;
   let id = 0;
+  chrome.stderr.on('data', (data) => { stderr = (stderr + data.toString()).slice(-8192); });
   chrome.on('error', (error) => { launchError = error; });
   const closed = new Promise((resolve) => chrome.on('close', resolve));
 
@@ -42,22 +44,32 @@ async function openBrowser(profile) {
   }
 
   async function close() {
+    let exited = false;
     if (socket?.readyState === WebSocket.OPEN) {
       // Closing the browser can end the socket before Chrome acknowledges the command.
       socket.send(JSON.stringify({ id: ++id, method: 'Browser.close' }));
-      await Promise.race([closed, delay(1000, undefined, { ref: false })]);
+      exited = await Promise.race([closed.then(() => true), delay(5000, false, { ref: false })]);
     }
     socket?.close();
-    chrome.kill();
+    if (!exited && chrome.pid && process.platform !== 'win32') {
+      try {
+        process.kill(-chrome.pid, 'SIGKILL');
+      } catch (error) {
+        if (error.code !== 'ESRCH') throw error;
+      }
+    } else if (!exited) {
+      chrome.kill();
+    }
     await closed;
     for (const task of pending.values()) clearTimeout(task.timer);
   }
 
   try {
     const portFile = path.join(profile, 'DevToolsActivePort');
-    for (let attempt = 0; attempt < 100 && !fs.existsSync(portFile); attempt++) {
+    for (let attempt = 0; attempt < 300 && !fs.existsSync(portFile); attempt++) {
       if (launchError) throw launchError;
       if (chrome.exitCode !== null) throw new Error(`Chrome exited with code ${chrome.exitCode}.`);
+      if (chrome.signalCode !== null) throw new Error(`Chrome exited with signal ${chrome.signalCode}.`);
       await delay(100);
     }
     if (!fs.existsSync(portFile)) throw new Error('Chrome did not open a debugging port.');
@@ -86,6 +98,7 @@ async function openBrowser(profile) {
     return { send, close };
   } catch (error) {
     await close();
+    if (stderr.trim()) error.message += `\nChrome stderr:\n${stderr.trim()}`;
     throw error;
   }
 }

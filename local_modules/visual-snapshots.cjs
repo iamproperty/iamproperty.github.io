@@ -159,6 +159,7 @@ async function main() {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'iam-visual-snapshots-'));
   let server;
   let browser;
+  let failure;
   try {
     if (!docsUrl) {
       const buildDirectory = values['docs-dir'] ? path.resolve(values['docs-dir']) : path.join(temp, 'docs');
@@ -191,11 +192,22 @@ async function main() {
         process.exitCode = 1;
       }
     }
+  } catch (error) {
+    failure = error;
+    throw error;
   } finally {
     writeSummary(output, report);
-    await browser?.close();
-    await server?.close();
-    fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    try {
+      await browser?.close();
+      await server?.close();
+    } finally {
+      try {
+        fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      } catch (error) {
+        if (!failure) throw error;
+        console.error(`Could not remove temporary directory ${temp}: ${error.message}`);
+      }
+    }
   }
 }
 
