@@ -1,6 +1,5 @@
 import { InsightsDataController, insightsMapDisabled, readInsightsSnapshot } from '../modules/insights-data';
 
-
 class iamAppInsights extends HTMLElement {
   rowlimit = 5000;
   private dataController: InsightsDataController | null = null;
@@ -777,6 +776,9 @@ class iamAppInsights extends HTMLElement {
   }
 
   connectedCallback(): void {
+
+    console.log('Connected callback triggered');
+
     this.componentEvents?.abort();
     this.componentEvents = new AbortController();
     const eventOptions = { signal: this.componentEvents.signal };
