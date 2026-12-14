@@ -262,7 +262,7 @@ export const hideLinks = (component, data): void => {
     element.style.display = '';
     const hideConditions = JSON.parse(element.getAttribute('data-hide-when-any')).values;
     const shouldHide = hideConditions.some(
-      (condition) => !data.attributes.features[condition.product]?.includes(condition.feature)
+      (condition) => data.attributes.features[condition.productKey]?.includes(condition.featureKey)
     );
 
     if (shouldHide) {
