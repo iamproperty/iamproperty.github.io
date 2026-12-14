@@ -1423,139 +1423,6 @@ export const cleanFilterValues = (filters): Array<any> => {
   return cleanedFilters;
 };
 
-/*
-    const parseAppliedFilter = (appliedFilter, field) => {
-      const expression = String(
-        typeof appliedFilter === "object"
-          ? appliedFilter.value ?? ""
-          : appliedFilter
-      ).trim();
-
-      let type = "text";
-
-      if (field.type === "date_date") {
-        type = "date";
-      } else if (field.value_format_name === "gbp_0") {
-        type = "price";
-      }
-
-      const result = (operator, value) => ({
-        operator,
-        type,
-        ...(value !== undefined ? { value } : {})
-      });
-
-      const isNumeric =
-        type === "price" ||
-        /^(number|int|integer|float|decimal|sum|average|count|count_distinct)$/.test(
-          field.type || ""
-        );
-
-
-      if (expression.startsWith('[')) {
-        return result("Between", expression);
-      }
-
-      // Numeric comparisons: >=100, <50, !=10, etc.
-      if (isNumeric) {
-        const match = expression.match(
-          /^(>=|<=|!=|<>|>|<|=)?\s*(-?\d+(?:\.\d+)?)$/
-        );
-
-        if (!match) return result("Equals", expression);
-
-        const operators = {
-          ">=": "Greater than",
-          "<=": "Less than",
-          ">": "Greater than",
-          "<": "Less than",
-          "!=": "Does not equal",
-          "<>": "Does not equal",
-          "=": "Equals"
-        };
-
-        return result(
-          operators[match[1] || "="],
-          match[2]
-        );
-      }
-
-      if (type === "date") {
-        // Preserve date semantics:
-        // Looker's "after" includes the specified date.
-        const match = expression.match(
-          /^(before|after)\s+(\d{4}[-/]\d{2}[-/]\d{2})$/i
-        );
-
-        if (match) {
-          return result(
-            match[1].toLowerCase() === "before"
-              ? "Less than"
-              : "greater_than_or_equal",
-            match[2]
-          );
-        }
-
-        if (/^\d{4}[-/]\d{2}[-/]\d{2}$/.test(expression)) {
-          return result("equals", expression);
-        }
-
-        return result("Equals", expression);
-      }
-
-      // Handle simple text filters.
-      // Leave compound, quoted and escaped expressions untouched.
-      if (/[,\^\\"_]/.test(expression)) return result("equals", expression);
-
-      // Leave special Looker expressions untouched.
-      if (/^-?(NULL|EMPTY)$/i.test(expression)) return result("equals", expression);
-
-      const negative = expression.startsWith("-");
-      const value = negative ? expression.slice(1) : expression;
-
-      const match = value.match(/^(%)?([^%]+?)(%)?$/);
-
-      if (!match) return result("Equals", expression);
-
-      const [, leadingWildcard, text, trailingWildcard] = match;
-
-      if (leadingWildcard && trailingWildcard) {
-        return result(negative ? "not_contains" : "Does not contain", text);
-      }
-
-      if (trailingWildcard) {
-        return result(negative ? "not_starts_with" : "Begins with", text);
-      }
-
-      if (leadingWildcard) {
-        return result(negative ? "not_ends_with" : "Ends with", text);
-      }
-
-      return result(negative ? "not_equals" : "Equals", text);
-    };
-
-
-
-
-*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 export const getInlineFilters = (component, table, actionbar): Array<any> => {
 
@@ -1703,6 +1570,7 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
     // #region Create the operators select
     let filterOperators = filter.operators ?? ['Contains','Does not contain', 'Equals', 'Does not equal', 'Begins with', 'Ends with'];
 
+    console.log('Filter Type:', filterType);
     if(filterType == 'date'){
       filterOperators = ['Equals', 'Does not equal','Before','After','Between'];
       filterOperator = filter.operator ?? 'Equals';
@@ -1849,7 +1717,6 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
   filterButton.textContent = 'Update';
 
   filterButton.addEventListener('click', (event) => {
-
 
     updateHeadingFilters(heading, filtersPopover);
     filterAdvancedTable(component, table, actionbar, pagination);
