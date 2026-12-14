@@ -33,10 +33,11 @@ export const cardAttributes = [
   },
   {
     name: 'data-total',
-    type: 'String',
+    type: 'Number',
     required: false,
     description:
-      'Displays a total beneath the body content when the card connects and takes precedence over the total-icon slot.',
+      'Displays a finite numeric total beneath the body content. An empty or invalid value leaves the total blank. Omit the attribute to show the total-icon slot.',
+    onChange: 'Updates the displayed total.',
   }
 ] as const;
 

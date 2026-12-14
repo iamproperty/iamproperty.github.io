@@ -19,10 +19,43 @@ export const cardHTML = `<div class="wrapper">
 const getCardPart = <T extends Element>(cardComponent: HTMLElement, selector: string): T | null =>
   cardComponent.shadowRoot?.querySelector<T>(selector) || null;
 
-export const setupCard = (cardComponent: HTMLElement): void => {
+export const renderCardTotal = (cardComponent: HTMLElement, total: string | number | null): void => {
+  const body = getCardPart<HTMLDivElement>(cardComponent, '.card__body');
+  if (!body) return;
+  const existing = body.querySelector<HTMLDivElement>('.card__total');
+  const showTotal = cardComponent.hasAttribute('data-total');
+  const showIcon = !showTotal && !!cardComponent.querySelector('[slot="total-icon"]');
+
+  if (!showTotal && !showIcon) {
+    existing?.remove();
+    return;
+  }
+
+  const output = existing || document.createElement('div');
+  if (!existing) output.className = 'card__total';
+  if (showIcon) {
+    if (!output.querySelector('slot[name="total-icon"]')) {
+      const slot = document.createElement('slot');
+      slot.setAttribute('name', 'total-icon');
+      output.textContent = '';
+      output.appendChild(slot);
+    }
+  } else if (typeof total === 'string') {
+    // Other card variants still accept display strings.
+    output.innerHTML = total;
+  } else {
+    output.textContent = total === null ? '' : String(total);
+  }
+
+  if (!existing) body.appendChild(output);
+};
+
+export const setupCard = (
+  cardComponent: HTMLElement,
+  total: string | number | null = cardComponent.getAttribute('data-total')
+): void => {
   cardComponent.classList.add('card');
   const cardHead = getCardPart<HTMLDivElement>(cardComponent, '.card__head');
-  const cardBody = getCardPart<HTMLDivElement>(cardComponent, '.card__body');
   const cardBadges = getCardPart<HTMLDivElement>(cardComponent, '.card__badges');
 
   if (cardComponent.hasAttribute('data-image')) {
@@ -32,21 +65,7 @@ export const setupCard = (cardComponent: HTMLElement): void => {
     );
   }
 
-  // Inset the HTML for the data total or icon fallback
-  if (cardComponent.hasAttribute('data-total')) {
-    const cardTotal = cardBody?.querySelector<HTMLDivElement>('.card__total');
-
-    if (!cardTotal)
-      cardBody.insertAdjacentHTML(
-        'beforeend',
-        `<div class="card__total">${cardComponent.getAttribute('data-total') || ''}</div>`
-      );
-    else {
-      cardTotal.innerHTML = cardComponent.getAttribute('data-total') || '';
-    }
-  } else if (cardComponent.querySelector('[slot="total-icon"]')) {
-    cardBody?.insertAdjacentHTML('beforeend', `<div class="card__total"><slot name="total-icon"></slot></div>`);
-  }
+  renderCardTotal(cardComponent, total);
 
   if (!cardComponent.querySelector('[slot="badges"]')) {
     cardBadges?.classList.add('empty');

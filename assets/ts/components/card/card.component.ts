@@ -1,5 +1,5 @@
 import { trackComponent } from '../_global';
-import { cardHTML, setupCard } from '../../modules/card.module';
+import { cardHTML, renderCardTotal, setupCard } from '../../modules/card.module';
 import iamMenu from '../menu/menu.component';
 import { cardAttributes } from './card.attributes';
 
@@ -15,6 +15,14 @@ type CardButtonDetail = {
 const getAssetLocation = (): string => document.body.getAttribute('data-assets-location') || '/assets';
 
 class iamCard extends HTMLElement {
+  private get dataTotal(): number | null {
+    const value = this.getAttribute('data-total')?.trim();
+    if (!value) return null;
+
+    const total = Number(value);
+    return Number.isFinite(total) ? total : null;
+  }
+
   constructor() {
     super();
     const shadowRoot = this.attachShadow({ mode: 'open' });
@@ -44,7 +52,7 @@ class iamCard extends HTMLElement {
 
     if (!window.customElements.get(`iam-menu`)) window.customElements.define(`iam-menu`, iamMenu);
 
-    setupCard(this);
+    setupCard(this, this.dataTotal);
 
     // Add Illustration HTML
     if (this.hasAttribute('data-illustration')) {
@@ -192,9 +200,7 @@ class iamCard extends HTMLElement {
 
     switch (attrName) {
       case 'data-total': {
-        const cardTotal = shadowRoot.querySelector<HTMLDivElement>('.card__total');
-
-        if (cardTotal) cardTotal.innerHTML = newVal || '';
+        if (this.isConnected) renderCardTotal(this, this.dataTotal);
         break;
       }
       case 'data-image': {

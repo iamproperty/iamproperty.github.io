@@ -20,7 +20,28 @@
     import: 'default',
   });
   const references = import.meta.glob('../../assets/ts/components/*/*.attributes.ts');
+  const imageFields = {
+    'data-image': imageField(
+      import.meta.glob('../../public/example-images/*.{avif,gif,jpeg,jpg,png,svg,webp}', {
+        query: '?url',
+        import: 'default',
+        eager: true,
+      }),
+      '/example-images',
+      'No image'
+    ),
+    'data-illustration': imageField(
+      import.meta.glob('../../public/img/illustrations/**/*.{avif,gif,jpeg,jpg,png,svg,webp}', {
+        query: '?url',
+        import: 'default',
+        eager: true,
+      }),
+      '/img/illustrations',
+      'No illustration'
+    ),
+  };
   const preview = ref(null);
+  const stageElement = ref(null);
   const missingExampleMessage = 'No HTML example found for this component.';
   const message = ref('');
   const configuration = ref(null);
@@ -53,6 +74,60 @@
   let loadedComponent;
 
   onBeforeUnmount(() => clearTimeout(queryUpdateTimer));
+
+  function imageField(files, publicDirectory, emptyLabel) {
+    const urls = new Set();
+    const folders = new Map();
+    const paths = Object.keys(files).sort((a, b) => a.localeCompare(b));
+    for (const path of paths) {
+      const relative = path.slice(`../../public${publicDirectory}/`.length).split('/');
+      const url = `${publicDirectory}/${relative.map(encodeURIComponent).join('/')}`;
+      const name = relative.pop();
+      const folder = relative.join('/');
+      urls.add(url);
+      if (!folders.has(folder)) folders.set(folder, []);
+      folders.get(folder).push({ name, url });
+    }
+    const rootImages = folders.get('') ?? [];
+    folders.delete('');
+    return { emptyLabel, urls, rootImages, folders };
+  }
+
+  function hasUnlistedImage(name) {
+    const value = fieldValue(name);
+    return value && !imageFields[name].urls.has(value);
+  }
+
+  function componentBundle(name) {
+    // The original chart is still in source but has no published bundle.
+    if (name === 'chart') return () => import('../../assets/ts/components/chart/chart.component');
+    return bundles[`../../assets/js/components/${name}/${name}.component.min.js`];
+  }
+
+  async function registerExampleComponents(template) {
+    const names = new Set();
+    for (const element of template.content.querySelectorAll('*')) {
+      if (element.localName.startsWith('iam-')) names.add(element.localName.slice(4));
+    }
+    // Table components also use pagination inside their shadow roots.
+    if (Array.from(names).some((name) => ['table', 'table-basic', 'table-advanced', 'table-ajax', 'table-data'].includes(name))) {
+      names.add('pagination');
+    }
+    await Promise.all(Array.from(names, async (name) => {
+      const tag = `iam-${name}`;
+      const load = componentBundle(name);
+      if (!load || customElements.get(tag)) return;
+      const bundle = await load();
+      if (!customElements.get(tag)) customElements.define(tag, bundle.default);
+    }));
+  }
+
+  watch(stageElement, (element) => {
+    for (const table of element?.querySelectorAll('iam-table-data') ?? []) {
+      const records = table.querySelector('script[type="application/json"][data-example-records]');
+      if (records) table.setData(JSON.parse(records.textContent));
+    }
+  }, { flush: 'post' });
 
   function storageKey(name) {
     return `iam-stage:${name}`;
@@ -212,8 +287,7 @@
         return;
       }
 
-      const load = bundles[`../../assets/js/components/${name}/${name}.component.min.js`];
-      if (!load) {
+      if (!componentBundle(name)) {
         preview.value = null;
         message.value = 'Component not found.';
         return;
@@ -233,8 +307,7 @@
           const tag = `iam-${name}`;
           const loadExample = examples[`../../assets/ts/components/${name}/${name}.example.html`];
           const loadReference = references[`../../assets/ts/components/${name}/${name}.attributes.ts`];
-          const [bundle, html, reference] = await Promise.all([
-            loadExample && !customElements.get(tag) ? load() : undefined,
+          const [html, reference] = await Promise.all([
             loadExample?.(),
             loadReference?.(),
           ]);
@@ -252,8 +325,8 @@
           }
           const defaults = Object.fromEntries(attributes.map(({ name }) => [name, elements[0]?.getAttribute(name)]));
 
-          // Another view may have registered this element while the import was pending.
-          if (hasExample && bundle && !customElements.get(tag)) customElements.define(tag, bundle.default);
+          if (hasExample) await registerExampleComponents(template);
+          if (!active) return;
           loadedComponent = { name, tag, attributes, template: hasExample ? template : null, defaults };
         }
 
@@ -306,7 +379,7 @@
 
 <div class="wrapper">
 
-  <div v-if="preview" :key="preview.key" class="stage" v-html="preview.html"></div>
+  <div v-if="preview" ref="stageElement" :key="preview.key" class="stage" v-html="preview.html"></div>
   <div v-else class="stage">
     <Notification v-if="message === missingExampleMessage" data-status="danger" role="alert">
       {{ message }}
@@ -349,7 +422,6 @@
         </small>
       </div>
 
-      <fieldset>
       <div v-for="attribute in formAttributes" :key="attribute.name">
         <label :for="`stage-config-${attribute.name}`"
           >{{ attributeLabel(attribute.name) }}
@@ -361,10 +433,32 @@
             :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
             @change="setField(attribute.name, $event.target.checked ? '' : null)"
           />
+          <select
+            v-else-if="attribute.type === 'Image URL' && imageFields[attribute.name]"
+            :id="`stage-config-${attribute.name}`"
+            :value="fieldValue(attribute.name) ?? ''"
+            :aria-describedby="attribute.description ? `stage-config-${attribute.name}-help` : undefined"
+            @change="setField(attribute.name, $event.target.value || null)"
+          >
+            <option value="">{{ imageFields[attribute.name].emptyLabel }}</option>
+            <option
+              v-if="hasUnlistedImage(attribute.name)"
+              :value="fieldValue(attribute.name)"
+              disabled
+            >
+              {{ fieldValue(attribute.name).split(/[?#]/, 1)[0].split('/').at(-1) }}
+            </option>
+            <option v-for="image in imageFields[attribute.name].rootImages" :key="image.url" :value="image.url">
+              {{ image.name }}
+            </option>
+            <optgroup v-for="[folder, images] in imageFields[attribute.name].folders" :key="folder" :label="folder">
+              <option v-for="image in images" :key="image.url" :value="image.url">{{ image.name }}</option>
+            </optgroup>
+          </select>
           <input
             v-else
             :id="`stage-config-${attribute.name}`"
-            type="text"
+            :type="attribute.type === 'Number' ? 'number' : 'text'"
             class="form-control"
             :value="fieldValue(attribute.name) ?? ''"
             :placeholder="attribute.defaultValue"
@@ -376,7 +470,7 @@
           </span></label
         >
       </div>
-      </fieldset>
+
 
       <div class="btn__group">
         <button type="submit" class="btn btn-primary">Save</button>
@@ -412,27 +506,31 @@
     max-height: 100vh;
     overflow-y: auto;
 
+
     form {
-      display: block;
+      display: flex;
 
-      fieldset {
+      flex-wrap: wrap;
+      gap: 1rem;
 
-        columns: 3 20ch;
-        column-gap: 1rem;
-        width: 100%;
-        max-width: 78rem;
-        float: left;
+      > * {
 
-        > div {
-          break-inside: avoid-column;
+        width: auto;
+        min-width: 20rem;
+        max-width: 30rem;
+
+        label {
+          margin-bottom: 0;
         }
       }
 
-
-      .btn__group {
-        float: right;
-        column-span: all;
+      > .btn__group {
+        width: 100%;
+        max-width: 100%;
+        padding-top: 0;
       }
+
+
     }
   }
 
