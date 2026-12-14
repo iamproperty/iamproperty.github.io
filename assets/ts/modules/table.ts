@@ -1548,6 +1548,7 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
   filtersPopover.style.setProperty('position-anchor', '--filters-button')
   filtersPopover.setAttribute('popover','auto');
 
+  console.log('Cleaned Filters:', cleanedFilters);
   cleanedFilters.forEach((filter, index) => {
 
     if(filter.value !== null && filter.value !== undefined && filter.value !== ''){
