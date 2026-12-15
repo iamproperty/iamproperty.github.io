@@ -10,6 +10,7 @@ import {
 
 
 class iamNav extends HTMLElement {
+  private initialized = false;
   constructor() {
     super();
     const shadowRoot = this.attachShadow({ mode: 'open' });
@@ -38,6 +39,9 @@ class iamNav extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // Reconnecting the same element retains its DOM and existing listeners.
+    if (this.initialized) return;
+    this.initialized = true;
 
     // Load external CSS if needed
     if(this.hasAttribute('data-css'))
