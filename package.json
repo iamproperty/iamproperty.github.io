@@ -46,7 +46,8 @@
   },
   "dependencies": {
     "globals": "^15.14.0",
-    "js-cookie": "^3.0.5"
+    "js-cookie": "^3.0.5",
+    "jsdom": "^31.3.0"
   },
   "devDependencies": {
     "@babel/cli": "^7.21.0",
