@@ -58,7 +58,7 @@
   <div class="d-flex flex-row align-items-center pt-5 flex-wrap" >
     <h2 class="pb-0 w-auto me-4 mb-1">{{ heading || 'Integration' }}</h2>
 
-    <a :href="`/stage?component=${component}`" class="btn btn-primary ms-auto mb-1" target="_blank">Configure component</a>
+    <a v-if="component" :href="`/stage?component=${component}`" class="btn btn-primary ms-auto mb-1" target="_blank">Configure component</a>
   </div>
   <Tabs class="container">
     <details v-if="slots['details']">
