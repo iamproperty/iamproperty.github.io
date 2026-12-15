@@ -230,8 +230,8 @@ export const setInsightsLinks = (component, mode, data): void => {
 
   const hubBaseUrl = getNavigationEnvironment(mode).hub;
 
-  const insights = component.shadowRoot.querySelectorAll('#insights-menu [data-required-products]');
-  insights.forEach((insight) => {
+  const insights = component?.shadowRoot?.querySelectorAll('#insights-menu [data-required-products]');
+  insights?.forEach((insight) => {
     insight.removeAttribute('data-is-disabled');
     insight.removeAttribute('data-is-enabled');
     insight.setAttribute('href', insight.getAttribute('data-locked'));
@@ -245,7 +245,7 @@ export const setInsightsLinks = (component, mode, data): void => {
       }
     });
   });
-  insights.forEach((insight) => {
+  insights?.forEach((insight) => {
     if (!insight.hasAttribute('data-is-disabled')) {
       insight.setAttribute('data-is-enabled', true);
       insight.setAttribute('href', hubBaseUrl + '/insights/' + insight.getAttribute('data-enabled'));

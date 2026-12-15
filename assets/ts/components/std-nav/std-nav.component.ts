@@ -275,20 +275,23 @@ class iamSTDNav extends HTMLElement {
     }
     // #endregion
 
+
     // #region Update the logo and home url
-    const brand = nav.querySelector('.brand');
-    if (brand) brand.className = 'brand brand--one';
+    if(!this.hasAttribute('data-preserve-logo')) {
+      const brand = nav.querySelector('.brand');
+      if (brand) brand.className = 'brand brand--one';
 
-    brand?.setAttribute('title', 'iamproperty One');
-    brand?.setAttribute('aria-label', 'iamproperty One');
-    brand?.setAttribute('href', `${getNavigationEnvironment(mode).hub}/dashboard`);
+      brand?.setAttribute('title', 'iamproperty One');
+      brand?.setAttribute('aria-label', 'iamproperty One');
+      brand?.setAttribute('href', `${getNavigationEnvironment(mode).hub}/dashboard`);
 
-    const brandSvg = brand?.querySelector('svg');
-    if (brandSvg)
-      brandSvg.outerHTML = `<svg viewBox="0 0 205 130" preserveAspectRatio="xMinYMid meet">
-        <title>iamproperty One</title>
-        ${this.oneSVG}
-      </svg>`;
+      const brandSvg = brand?.querySelector('svg');
+      if (brandSvg)
+        brandSvg.outerHTML = `<svg viewBox="0 0 205 130" preserveAspectRatio="xMinYMid meet">
+          <title>iamproperty One</title>
+          ${this.oneSVG}
+        </svg>`;
+    }
     // #endregion
 
     // Recover a property assigned before the custom element was registered.
