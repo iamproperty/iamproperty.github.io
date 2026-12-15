@@ -259,7 +259,7 @@
   }
 
   function previewValue(name, value) {
-    if (name === 'data-url' || name === 'data-url-2') {
+    if (['data-url', 'data-url-2', 'data-ajax', 'data-import'].includes(name)) {
       // Data sources can supply HTML that the component inserts into the page.
       const url = new URL(value, window.location.href);
       if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) {
