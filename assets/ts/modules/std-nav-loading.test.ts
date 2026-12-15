@@ -1,5 +1,6 @@
 import { JSDOM } from 'jsdom';
 import { it, expect } from './test.ts';
+import { navTemplate } from './nav.ts';
 
 const deferred = <T>(): { promise: Promise<T>; resolve: (value: T) => void; reject: (error: Error) => void } => {
   let resolve: (value: T) => void;
@@ -38,7 +39,7 @@ it('loads navigation access independently of schema and dashboards, preserving r
     const dashboards = { data: { dashboards: [{ group: 'Win', suggestionLabel: 'Sales', lockedUrl: '/upgrade', requiredProducts: ['crm'], slug: 'sales' }] } };
     const response = (data: unknown): Response => ({ ok: true, json: async (): Promise<unknown> => data }) as Response;
 
-    for (const scenario of ['access-first', 'dashboards-first', 'dashboard-error', 'access-error', 'disconnect', 'refresh', 'null-token', 'schema-error', 'primary', 'pre-upgrade', 'reconnect']) {
+    for (const scenario of ['access-first', 'dashboards-first', 'dashboard-error', 'access-error', 'disconnect', 'refresh', 'null-token', 'schema-error', 'primary', 'pre-upgrade', 'reconnect', 'remove-open', 'switch-dashboard-error', 'late-parent']) {
       const schemaResult = deferred<Response>();
       const accessResult = deferred<Response>();
       const dashboardResult = deferred<Response>();
@@ -51,7 +52,7 @@ it('loads navigation access independently of schema and dashboards, preserving r
         throw new Error(`Unexpected URL: ${url}`);
       }) as typeof fetch;
       const nav = document.createElement('iam-nav');
-      nav.attachShadow({ mode: 'open' }).innerHTML = '<div class="container"></div>';
+      if (scenario !== 'late-parent') nav.attachShadow({ mode: 'open' }).innerHTML = navTemplate;
       const element = document.createElement('iam-std-nav') as Navigation;
       if (scenario !== 'primary') element.setAttribute('slot', 'secondary');
       element.setAttribute('data-mode', 'dev');
@@ -68,6 +69,29 @@ it('loads navigation access independently of schema and dashboards, preserving r
       expect(calls.some((call) => call.url.includes('access-context')) === (scenario !== 'null-token'));
       expect(calls.some((call) => call.url.includes('dashboards')) === !['null-token', 'primary'].includes(scenario));
 
+      if (scenario === 'late-parent') {
+        // Vue wrappers import independently: the child can upgrade first.
+        schemaResult.resolve(response(schema));
+        accessResult.resolve(response(access));
+        dashboardResult.resolve(response(dashboards));
+        await flush();
+        expect(nav.shadowRoot === null);
+        expect(element.getAttribute('data-access-context-status') === 'loading');
+        expect(nav.querySelector('[data-feature]') === null);
+        dom.window.customElements.define('iam-nav', class extends dom.window.HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = navTemplate;
+          }
+        });
+        await element.startup;
+        expect(element.getAttribute('data-access-context-status') === 'loaded');
+        expect(nav.querySelector('[data-feature="tasks"]').getAttribute('href') === '/tasks');
+        expect(nav.shadowRoot.querySelector('[data-required-products]').getAttribute('href') === 'https://hub.dev.iamproperty.group/insights/sales');
+        nav.remove();
+        continue;
+      }
+
       if (scenario === 'schema-error') {
         // An invalid schema must not leave authentication requests unhandled.
         schemaResult.resolve(response({ invalid: true }));
@@ -76,6 +100,14 @@ it('loads navigation access independently of schema and dashboards, preserving r
         await element.startup;
         expect(element.getAttribute('data-access-context-status') === 'error');
         expect(nav.querySelector('[data-feature]') === null);
+        globalThis.fetch = (async (url: string): Promise<Response> => {
+          calls.push({ url });
+          return response(url.includes('ecosystem-switcher') ? schema : url.includes('access-context') ? access : dashboards);
+        }) as typeof fetch;
+        await element.refresh();
+        expect(calls.filter((call) => call.url.includes('ecosystem-switcher')).length === 2);
+        expect(element.getAttribute('data-access-context-status') === 'loaded');
+        expect(nav.querySelector('[data-feature="tasks"]').getAttribute('href') === '/tasks');
         nav.remove();
         continue;
       }
@@ -126,6 +158,24 @@ it('loads navigation access independently of schema and dashboards, preserving r
       }
       if (scenario === 'reconnect') expect(nav.querySelectorAll('[data-feature="tasks"]').length === 1);
       if (scenario === 'dashboard-error') expect(element.getAttribute('data-access-context-status') === 'loaded');
+      if (scenario === 'remove-open' || scenario === 'switch-dashboard-error') {
+        (nav.querySelector('#insights-button') as HTMLElement).click();
+        expect(nav.shadowRoot.querySelector('.backdrop').classList.contains('show'));
+        if (scenario === 'remove-open') {
+          element.remove();
+          expect(nav.shadowRoot.querySelector('#insights-menu') === null);
+        } else {
+          globalThis.fetch = (async (url: string): Promise<Response> => {
+            if (url.includes('dashboards')) throw new Error('New account dashboards unavailable');
+            return response(access);
+          }) as typeof fetch;
+          await element.refresh();
+          expect(nav.shadowRoot.querySelectorAll('[data-required-products], .group-title').length === 0);
+          expect(element.getAttribute('data-access-context-status') === 'loaded');
+        }
+        expect(!nav.classList.contains('open'));
+        expect(!nav.shadowRoot.querySelector('.backdrop').classList.contains('show'));
+      }
       if (scenario === 'refresh') {
         // A successful repeat must replace dashboard entries, and reset existing
         // Insights links without throwing before it starts the fresh access call.
@@ -146,7 +196,7 @@ it('loads navigation access independently of schema and dashboards, preserving r
         await staleRefresh;
         expect(link.getAttribute('href') === '/upgrade');
         expect(element.getAttribute('data-access-context-status') === 'error');
-        expect(nav.shadowRoot.querySelector('[data-required-products]').getAttribute('href') === '/upgrade');
+        expect(nav.shadowRoot.querySelectorAll('[data-required-products]').length === 0);
       }
       nav.remove();
     }
