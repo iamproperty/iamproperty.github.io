@@ -8,7 +8,7 @@ export const formAttributes = [
   },
   {
     name: 'data-checkbox-limit',
-    type: 'Presence',
+    type: 'Number',
     description: 'Maximum number of checkboxes that may be selected in a group.',
   },
 ] as const;
