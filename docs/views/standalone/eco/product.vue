@@ -6,8 +6,8 @@
 </script>
 <template>
   <nav>
-    <Nav data-account-btn-title="My account" data-account-btn-class="btn-compact" class="nav--sticky">
-      <a href="/" class="brand brand--property" slot="logo">
+    <Nav data-account-btn-title="My account" data-account-btn-class="btn-compact" class="nav--sticky" >
+      <a href="/crm" class="brand brand--property" slot="logo">
         <svg>
           <title>iam key</title>
           <use xlink:href="/svg/logo.svg#logo-property"></use>
@@ -44,7 +44,7 @@
       <a href="/" slot="account">Control panel</a>
       <a href="/" slot="account">Contact us</a>
 
-      <STDNav slot="secondary" :get-access-token="() => null" data-mode="local" data-product="crm"></STDNav>
+      <STDNav slot="secondary" :get-access-token="() => null" data-mode="local" data-product="crm" data-preserve-logo></STDNav>
     </Nav>
   </nav>
 
