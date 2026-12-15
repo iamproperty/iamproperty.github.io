@@ -25,6 +25,7 @@ class iamSTDNav extends HTMLElement {
   private generation = 0;
   private connectionGeneration = 0;
   private navigationReady?: Promise<void>;
+  private navigationParent?: HTMLElement;
   private restoreVariables: Array<() => void> = [];
   private generatedNavigation: Element[] = [];
   private insightsButton?: Element;
@@ -95,6 +96,8 @@ class iamSTDNav extends HTMLElement {
     if (!nav) return;
     const isSecondary = this.hasAttribute('slot') && this.getAttribute('slot') === 'secondary';
     const mode = this.getAttribute('data-mode');
+    if (!this.navigationReady && !this.hasAttribute('data-non-sso')) this.loadNavigation(nav, isSecondary, mode);
+    if (isSecondary) this.resetInsightsMenu(nav);
     resetNavigationAccessState(nav, this.generatedNavigation, isSecondary);
 
     // #region If the component is in mock mode, skip the token provider check and user data loading. We then need to load a mock of the navigation data.
@@ -243,6 +246,7 @@ class iamSTDNav extends HTMLElement {
     const nav = this.closest('iam-nav');
     if (!nav) return;
 
+    this.navigationParent = nav;
     const isSecondary = this.hasAttribute('slot') && this.getAttribute('slot') === 'secondary';
     const mode = this.getAttribute('data-mode');
 
@@ -301,10 +305,16 @@ class iamSTDNav extends HTMLElement {
       this.tokenProvider = provider;
     }
 
+    this.loadNavigation(nav, isSecondary, mode);
+    await this.refresh();
+  }
+
+  private loadNavigation(nav: HTMLElement, isSecondary: boolean, mode: string | null): void {
     // Start schema and authenticated requests together. Only DOM updates wait
-    // for the schema; fetching access does not depend on rendering the links.
+    // for the schema and parent upgrade; fetching access does not depend on rendering the links.
     const connectionGeneration = ++this.connectionGeneration;
-    this.navigationReady = loadNavData(mode).then((schema) => {
+    const parentReady = nav.shadowRoot ? Promise.resolve() : window.customElements.whenDefined('iam-nav');
+    const ready = Promise.all([loadNavData(mode), parentReady]).then(([schema]) => {
       if (!this.isConnected || connectionGeneration !== this.connectionGeneration) return;
 
       if (!Array.isArray(schema)) throw new Error('Navigation schema unavailable');
@@ -343,19 +353,25 @@ class iamSTDNav extends HTMLElement {
       }
       // #endregion
 
+    }).catch((error) => {
+      // A later refresh must be able to retry a failed schema request.
+      if (this.navigationReady === ready) this.navigationReady = undefined;
+      throw error;
     });
-    await this.refresh();
+    this.navigationReady = ready;
   }
 
   disconnectedCallback(): void {
     this.connectionGeneration++;
     this.navigationReady = undefined;
     this.cancelPendingRequests();
-    const nav = this.closest('iam-nav');
+    const nav = this.closest('iam-nav') ?? this.navigationParent;
     if (nav) {
       const isSecondary = this.hasAttribute('slot') && this.getAttribute('slot') === 'secondary';
+      if (isSecondary) this.resetInsightsMenu(nav);
       resetNavigationAccessState(nav, this.generatedNavigation, isSecondary);
     }
+    this.navigationParent = undefined;
     this.generatedNavigation.forEach((element) => element.remove());
     this.generatedNavigation = [];
     this.insightsButton?.remove();
@@ -364,6 +380,20 @@ class iamSTDNav extends HTMLElement {
     this.insightsMenu = undefined;
     this.insightsEventsBound = false;
     this.removeAttribute('data-access-context-status');
+  }
+
+  private resetInsightsMenu(nav: HTMLElement): void {
+    const menu = nav.shadowRoot?.querySelector('#insights-menu');
+    const button = nav.querySelector('#insights-button');
+    const wasOpen = menu?.classList.contains('open');
+    menu?.classList.remove('open');
+    menu?.querySelectorAll('.group-title, [data-required-products]').forEach((element) => element.remove());
+    button?.classList.remove('active');
+    button?.removeAttribute('aria-expanded');
+    if (wasOpen && !nav.shadowRoot?.querySelector('.menu.open, .nav--menu.open') && !nav.querySelector(':scope > details[open]')) {
+      nav.classList.remove('open', 'open-secondary');
+      nav.shadowRoot?.querySelector('.backdrop')?.classList.remove('show');
+    }
   }
 
   private cancelPendingRequests(): void {
