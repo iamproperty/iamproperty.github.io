@@ -19,17 +19,20 @@ class iamCarousel extends HTMLElement {
       <style>
         ${loadCSS}
       </style>
-      <slot></slot>
-      <div class="carousel__controls" part="carousel__controls">
-        <div class="carousel__pips" part="carousel__pips"></div>
-        <div class="carousel__progress carousel__progress-xs" part="carousel__progress-xs">
-          <input type="range" min="1" max="100" value="1" step="1" />
-        </div>
-        <div class="carousel__progress carousel__progress-sm" part="carousel__progress-sm">
-          <input type="range" min="1" max="100" value="1" step="1" />
-        </div>
-        <div class="carousel__progress carousel__progress-md" part="carousel__progress-md">
-          <input type="range" min="1" max="100" value="1" step="1" />
+
+      <div class="carousel">
+        <slot></slot>
+        <div class="carousel__controls" part="carousel__controls">
+          <div class="carousel__pips" part="carousel__pips"></div>
+          <div class="carousel__progress carousel__progress-xs" part="carousel__progress-xs">
+            <input type="range" min="1" max="100" value="1" step="1" />
+          </div>
+          <div class="carousel__progress carousel__progress-sm" part="carousel__progress-sm">
+            <input type="range" min="1" max="100" value="1" step="1" />
+          </div>
+          <div class="carousel__progress carousel__progress-md" part="carousel__progress-md">
+            <input type="range" min="1" max="100" value="1" step="1" />
+          </div>
         </div>
       </div>
     `;
@@ -118,6 +121,14 @@ class iamCarousel extends HTMLElement {
     `)
     */
 
+    const wrapper = this.shadowRoot.querySelector('.carousel');
+    // move the data attributes from the component to the wrapper
+    Array.from(this.attributes).forEach(attr => {
+      if(attr.name.startsWith('data-')) {
+        wrapper.setAttribute(attr.name, attr.value);
+      }
+    });
+
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const carouselElement = this;
     const carouselProgress = this.shadowRoot.querySelector('.carousel__progress-xs [type="range"]');
@@ -125,6 +136,13 @@ class iamCarousel extends HTMLElement {
     const carouselProgressMD = this.shadowRoot.querySelector('.carousel__progress-md [type="range"]');
     const itemCount = this.querySelectorAll(':scope > *:not(.carousel__controls)').length;
     const progressPercent = this.progressPercent;
+
+    wrapper.setAttribute('data-count', itemCount);
+
+
+    if(itemCount < 3) {
+      wrapper.classList.add('carousel--less-than-3');
+    }
 
     this.querySelectorAll(':scope > *').forEach((item, index) => {
       item.setAttribute('data-child', index + 1);
