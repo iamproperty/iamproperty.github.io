@@ -161,7 +161,7 @@
 
   function configurationLocation(values) {
     // Keep an empty config explicit so opening the link does not restore saved settings.
-    const config = JSON.stringify(values, (_key, value) => (value === null ? undefined : value));
+    const config = JSON.stringify(values);
     return { path: route.path, query: { ...route.query, config }, hash: route.hash };
   }
 
