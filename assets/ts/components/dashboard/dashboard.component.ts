@@ -1,4 +1,14 @@
-import { createWidgets, createWidgetRows, attachDragEvents, attachDragEventsToRows, attachResizeEvents, normalizeWidgetHeights, updateWidgetData, updateWidgetRows } from '../../modules/widgets';
+import {
+  createWidgets,
+  createWidgetRows,
+  attachDragEvents,
+  attachDragEventsToRows,
+  attachResizeEvents,
+  normalizeWidgetHeights,
+  updateWidgetData,
+  updateWidgetRows,
+  loadWidgetSetting
+} from '../../modules/widgets';
 
 class iamDashboard extends HTMLElement {
   constructor() {
@@ -34,43 +44,6 @@ class iamDashboard extends HTMLElement {
     this.shadowRoot.appendChild(template.content.cloneNode(true));
   }
 
-  private loadWidgetSetting<T extends object>(
-    name: string,
-    fallback: T,
-    aliases: string[] = [],
-    normalize?: (value: T) => T
-  ): T {
-    const id = this.getAttribute('id');
-    const names = [name, ...aliases];
-    const storageKey = id === null ? null : `#${id}-${name}`;
-    const storedKeys = storageKey ? [storageKey, ...names.map(key => `${key}-${id}`)] : [];
-    const candidates = storedKeys.map(key => ({
-      raw: window.localStorage.getItem(key),
-      legacy: key !== storageKey,
-    }));
-    names.forEach(key => candidates.push({ raw: this.getAttribute(`data-${key}`), legacy: false }));
-
-    for (const { raw, legacy } of candidates) {
-      if (raw === null) continue;
-
-      let value: T;
-      try {
-        value = JSON.parse(raw);
-      } catch {
-        continue;
-      }
-      if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(fallback)) continue;
-      // Older dashboard startup code could save an empty width map before finding the saved layout.
-      if (name === 'widget-widths' && Object.keys(value).length === 0) continue;
-
-      const setting = normalize ? normalize(value) : value;
-      if (legacy && storageKey) window.localStorage.setItem(storageKey, JSON.stringify(setting));
-      return setting;
-    }
-
-    return fallback;
-  }
-
   connectedCallback(): void {
 
     // #region fix carousel slot
@@ -99,8 +72,6 @@ class iamDashboard extends HTMLElement {
     // #endregion
 
 
-
-
     // #region widgets
     const slottedItems = Array.from(this.querySelectorAll('[slot="widget"]')) as HTMLElement[];
 
@@ -120,10 +91,10 @@ class iamDashboard extends HTMLElement {
     console.log('All widgets have valid id attributes');
     const widgetWrapper = this.shadowRoot.querySelector('.widget-wrapper') as HTMLElement;
 
-    const widgetOrder = this.loadWidgetSetting<string[]>('widget-order', []);
-    const widgetWidths = this.loadWidgetSetting<Record<string, string>>('widget-widths', {}, ['widget-sizes']);
-    const widgetHeights = this.loadWidgetSetting<Record<string, string | number>>('widget-heights', {}, [], normalizeWidgetHeights);
-    const widgetRowsData = this.loadWidgetSetting<string[][]>('widget-rows', []);
+    const widgetOrder = loadWidgetSetting<string[]>(this, 'widget-order', [], [], (value) => value);
+    const widgetWidths = loadWidgetSetting<Record<string, string>>(this, 'widget-widths', {}, ['widget-sizes'], (value) => value);
+    const widgetHeights = loadWidgetSetting<Record<string, string | number>>(this, 'widget-heights', {}, [], normalizeWidgetHeights);
+    const widgetRowsData = loadWidgetSetting<string[][]>(this, 'widget-rows', [], [], (value) => value);
 
     const widgets = createWidgets(slottedItems, widgetOrder, widgetWidths);
     const widgetRows = createWidgetRows(widgets, widgetRowsData, widgetHeights);

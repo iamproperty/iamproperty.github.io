@@ -601,3 +601,41 @@ export const updateWidgetData = (component: HTMLElement, wrapper: HTMLElement): 
   ).filter((row) => row.length > 0);
   component.setAttribute('data-widget-rows', JSON.stringify(widgetRows));
 };
+
+export const loadWidgetSetting = <T extends object>(
+    component: HTMLElement,
+    name: string,
+    fallback: T,
+    aliases: string[] = [],
+    normalize?: (value: T) => T
+  ): T => {
+    const id = component.getAttribute('id');
+    const names = [name, ...aliases];
+    const storageKey = id === null ? null : `#${id}-${name}`;
+    const storedKeys = storageKey ? [storageKey, ...names.map(key => `${key}-${id}`)] : [];
+    const candidates = storedKeys.map(key => ({
+      raw: window.localStorage.getItem(key),
+      legacy: key !== storageKey,
+    }));
+    names.forEach(key => candidates.push({ raw: component.getAttribute(`data-${key}`), legacy: false }));
+
+    for (const { raw, legacy } of candidates) {
+      if (raw === null) continue;
+
+      let value: T;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+      if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(fallback)) continue;
+      // Older dashboard startup code could save an empty width map before finding the saved layout.
+      if (name === 'widget-widths' && Object.keys(value).length === 0) continue;
+
+      const setting = normalize ? normalize(value) : value;
+      if (legacy && storageKey) window.localStorage.setItem(storageKey, JSON.stringify(setting));
+      return setting;
+    }
+
+    return fallback;
+  };

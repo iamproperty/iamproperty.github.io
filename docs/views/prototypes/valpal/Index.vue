@@ -3,21 +3,20 @@ import { ref, onMounted } from 'vue'
 
 import Dashboard from '@/components/Dashboard/Dashboard.vue'
 import Card from '@/components/Card/Card.vue'
-
+import Search from '@/components/Search/Search.vue'
 
 const dashboardElement = ref<HTMLElement | null>(null);
 const layout = ref('layout1');
 
 </script>
 <template>
-  <nav>
 
-  </nav>
-  <select v-model="layout" class="mt-2">
+
+  <select v-model="layout" class="mt-2 d-none">
     <option value="layout1">Layout 1</option>
     <option value="layout2">Layout 2</option>
   </select>
-  <hr class="mb-5"/>
+
 
   <Dashboard
   id="dashboard"
@@ -25,20 +24,40 @@ const layout = ref('layout1');
   role="main"
   :data-layout="layout"
   >
+    <ul class="breadcrumb" slot="title">
+      <li><a href="/prototypes/valpal">Lead management</a></li>
+    </ul>
     <h1 slot="title">Welcome, James</h1>
-    <button slot="button" class="btn btn-primary">Add new record</button>
+
+    <button slot="button" class="btn btn-primary fa-plus">Add lead</button>
+    <Search>
+      <label>
+        Search
+        <input id="search-input" type="text" placeholder="Search..." />
+      </label>
+    </Search>
+
+    <p slot="title">Here's your rolling 7-day view</p>
+
     <Card slot="insight">
-      Card content
+      Leads in
+      <small><i class="fa fa-arrow-up"></i> 14% vs last 7 days</small>
     </Card>
     <Card slot="insight">
-      Card content
+      Positive outcomes
+      <small><i class="fa fa-arrow-up"></i> 14% vs last 7 days</small>
     </Card>
     <Card slot="insight">
-      Card content
+      Appt requested
+      <small><i class="fa fa-arrow-down"></i> 4% vs last 7 days</small>
+    </Card>
+    <Card slot="insight">
+      Call requested
+      <small><i class="fa fa-arrow-down"></i> 4% vs last 7 days</small>
     </Card>
 
     <div id="widget1" class="admin-panel col-start-auto col-span-6" slot="widget">
-      <h2>Admin Panel 1</h2>
+      <h2>Pipeline overview</h2>
       <table>
         <thead>
           <tr>
@@ -56,7 +75,7 @@ const layout = ref('layout1');
 
     </div>
     <div id="widget2" class="admin-panel col-start-auto col-span-6" slot="widget">
-      <h2>Admin Panel 2</h2>
+      <h2>Channel performance</h2>
       <table>
         <thead>
           <tr>
@@ -170,7 +189,7 @@ const layout = ref('layout1');
 
     </div>
     <div id="widget3" class="admin-panel col-start-auto col-span-6" slot="widget">
-      <h2>Admin Panel 3</h2>
+      <h2>Performance by source</h2>
       <table>
         <thead>
           <tr>
@@ -188,7 +207,7 @@ const layout = ref('layout1');
 
     </div>
     <div id="widget4" class="admin-panel col-start-auto col-span-6" slot="widget">
-      <h2>Admin Panel 4</h2>
+      <h2>Recent leads</h2>
       <table>
         <thead>
           <tr>
