@@ -1,7 +1,7 @@
 import { InsightsDataController, insightsMapDisabled, readInsightsSnapshot } from '../modules/insights-data';
 
 class iamAppInsights extends HTMLElement {
-  rowlimit = 500;
+  rowlimit = 5000;
   private dataController: InsightsDataController | null = null;
   private dataSourceMarkup: string | null = null;
   private dataDetails: Parameters<InsightsDataController['configure']>[0] | null = null;
@@ -45,7 +45,10 @@ class iamAppInsights extends HTMLElement {
 
 
       <div class="insights-header pb-2">
-        <strong class="d-block insight-count"><span id="count"></span> <span id="count-text"></span></strong>
+        <div>
+          <strong class="d-block insight-count pb-1"><span id="count"></span> <span id="count-text"></span></strong>
+          <span class="d-block text-body pb-1">Data updated daily at 10am</span>
+        </div>
         <div id="view-controls" class="d-none">
 
           <label class="tag tag--toggle"><input type="radio" name="view" value="split"><i class="fa-regular fa-table-columns"></i> Split</label>
@@ -773,6 +776,9 @@ class iamAppInsights extends HTMLElement {
   }
 
   connectedCallback(): void {
+
+    console.log('Connected callback triggered');
+
     this.componentEvents?.abort();
     this.componentEvents = new AbortController();
     const eventOptions = { signal: this.componentEvents.signal };

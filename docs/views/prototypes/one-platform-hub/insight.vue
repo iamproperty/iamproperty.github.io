@@ -54,9 +54,12 @@ const search = ref('');
 
 // #region looker filters
 
-//const lookerFilters = ref<Record<string, unknown>>({});
-const filterCausingNoReload = ref<{ column: string, operator: string, value: string } | null>(null);
-const cachedFilters = ref<{ column: string, operator: string, value: string }[]>([]);
+type LookerFilter = { column: string, operator: string, value: string };
+const filterCausingNoReload = ref<LookerFilter | null>(null);
+let cachedFilters: LookerFilter[] = [];
+const clearedFilterColumns = new Set<string>();
+const sameFilter = (a: LookerFilter, b: LookerFilter) =>
+  a.column === b.column && a.operator === b.operator && a.value === b.value;
 const filterAliases = ref<Record<string, string>>({
   "Weeks on Market": "Weeks on the Market",
 });
@@ -282,10 +285,10 @@ onMounted(async () => {
 
     if (message.type == "table-filtered") {
 
-      let filters: Array<{ column: string, operator: string, value: string }> = [];
+      const filters: LookerFilter[] = [];
 
 
-      message.detail?.filters.forEach((filter: { column: string, operator: string, value: string }) => {
+      message.detail?.filters?.forEach((filter: LookerFilter) => {
 
         let filterValue = filter.value;
 
@@ -305,9 +308,7 @@ onMounted(async () => {
 
 
         // Correct filter names that dont match up with the display name
-        if (filterAliases.value[filter.column]) {
-          filter.column = filterAliases.value[filter.column];
-        }
+        const column = filterAliases.value[filter.column] ?? filter.column;
 
         console.log('Processing filter:', filter);
 
@@ -351,53 +352,32 @@ onMounted(async () => {
             break;
         }
 
-        filters.push({ column: filter.column, operator: filter.operator, value: filterValue });
+        filters.push({ column, operator: filter.operator, value: filterValue });
       });
 
-      let shouldLookerFilters = false;
-
-      // if reload true then reload the dashboard
-      if (message.detail?.reload) {
-        shouldLookerFilters = true;
-
-        // See what the new filters are, will hopefully only be one
-        const newFilters = filters.filter(f => !cachedFilters.value.some(cf => cf.column === f.column && cf.operator === f.operator && cf.value === f.value));
-
-        // Save the first new filter as the one causing no reload, i.e. changing the filter functionality
-        filterCausingNoReload.value = newFilters[0];
-      }
-      else if(!filters.find(f => f.column === filterCausingNoReload.value?.column && f.operator === filterCausingNoReload.value?.operator && f.value === filterCausingNoReload.value?.value)) {
-        // Do something if the filter causing no reload is not present in the filters
-        console.log('Filter causing no reload is not present:', filterCausingNoReload.value);
-
-        shouldLookerFilters = true;
-
-        if(!filters.length) {
-          filters = [{ column: filterCausingNoReload.value.column, operator: filterCausingNoReload.value.operator, value: "" }];
-        }
-
+      const reload = message.detail?.reload;
+      const removedFilters = cachedFilters.filter(previous => !filters.some(filter => sameFilter(previous, filter)));
+      const trackedFilter = filterCausingNoReload.value;
+      const trackedFilterStillActive = trackedFilter && filters.some(filter => sameFilter(trackedFilter, filter));
+      if (reload) {
+        filterCausingNoReload.value = filters.find(filter => !cachedFilters.some(previous => sameFilter(previous, filter))) ?? null;
+      } else if (!trackedFilterStillActive) {
         filterCausingNoReload.value = null;
       }
 
-      if (shouldLookerFilters) {
+      if (reload || !trackedFilterStillActive || removedFilters.length) {
+        // Preserve explicit clears across reloads so the dashboard doesn't restore default filters.
+        removedFilters.forEach(({ column }) => clearedFilterColumns.add(column));
+        filters.forEach(({ column }) => clearedFilterColumns.delete(column));
 
-        const filtersString = filters.map(f => `${f.column}=${encodeURIComponent(f.value)}`).join('&');
-
-        const iframe = document.querySelector("#looker-dashboard");
-        iframe.setAttribute('src', `${iframeSrc.value}&${filtersString.replace(/ /g,'+')}`);
-
-        /* #region Hube code only
-        const filterObject = filters.reduce((acc, f) => {
-          acc[f.column] = f.value;
-          return acc;
-        }, {} as Record<string, string>);
-        dashboardConnection?.updateFilters(filterObject);
-        dashboardConnection?.run();
-        /* #endregion */
+        const url = new URL(iframeSrc.value, window.location.href);
+        clearedFilterColumns.forEach(column => url.searchParams.set(column, ''));
+        new Set(filters.map(({ column }) => column)).forEach(column => url.searchParams.delete(column));
+        filters.forEach(({ column, value }) => url.searchParams.append(column, value));
+        document.querySelector('#looker-dashboard')?.setAttribute('src', url.href);
       }
 
-
-      cachedFilters.value = [ ...filters ];
+      cachedFilters = filters;
     }
 
     //console.log(message);

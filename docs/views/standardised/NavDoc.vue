@@ -52,6 +52,10 @@
         <p>For product navigation, also add slot="secondary". Omit it for Hub navigation.
           data-mode="dev" selects development; data-mode="production" selects production.
           The values test, uat and pre-prod select pre-production. Omitted, empty or unrecognised values default to production. Token acquisition and refresh remain the product's responsibility.</p>
+        <p>The navigation schema, access-context and (for secondary navigation) dashboard requests start in parallel.
+          Product links unlock as soon as the schema and verified access response are ready; dashboards and notifications
+          do not delay them. Dashboard links receive the same verified access when they arrive. Links stay locked while
+          access is unresolved or fails, and access is fetched again on every refresh.</p>
         <p>On logout or account switch, update your authentication state and call navigation.refresh()
           (navigation.value.refresh() for a Vue ref). This immediately removes the previously loaded links and
           ignores outstanding responses. A null token leaves personalised navigation unavailable.

@@ -318,6 +318,11 @@ export class TableDataView {
     });
     container.replaceChildren(...chips);
     this.table.classList.toggle('table--filtered', chips.length > 0);
+    if(chips.length > 0) {
+      this.table.querySelectorAll('tr.show').forEach((row) => row.classList.add('filtered--show'));
+    } else {
+      this.table.querySelectorAll('tr.show').forEach((row) => row.classList.remove('filtered--show'));
+    }
   }
 
   private headerButton(index: number, type: 'sort' | 'filter', label: string, icon: string): HTMLButtonElement {
@@ -387,7 +392,10 @@ export class TableDataView {
     }> = [];
     definitions.forEach((filter, filterIndex) => {
       const fieldset = document.createElement('fieldset');
-      const type = filter.type || 'text';
+      let type = filter.type || 'text';
+      if(heading.dataset.format) {
+        type = heading.dataset.format;
+      }
       const suggestions = filterSuggestions(this.data.records, column, filter);
       const operator = document.createElement('select');
       operator.className = 'mt-0 select--minimal';
