@@ -86,15 +86,16 @@ export const getEnvUrl = (mode?: string | null, product?: 'iap' | 'crm' | 'mtk')
     production: {
       iap: 'https://my.iamproperty.com',
       crm: 'https://crm.iamproperty.com',
-      mtk: 'frontend.informationworks.co.uk'
+      mtk: 'https://frontend.informationworks.co.uk'
     },
     test: {
       iap: 'https://my.eco.iamproperty.group',
       crm: 'https://dev.vtopenview.com',
-      mtk: 'frontend-test.informationworks.co.uk'
+      mtk: 'https://frontend-test.informationworks.co.uk'
     }
   };
-  return envMap[mode ?? 'production'][product ?? 'iap'];
+  const environment = ['dev', 'test', 'uat', 'pre-prod', 'mock', 'local'].includes(mode ?? '') ? 'test' : 'production';
+  return envMap[environment][product ?? 'iap'];
 };
 
 export const getNavigationEnvironment = (mode?: string | null): { hub: string; api: string } => {
