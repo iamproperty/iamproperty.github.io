@@ -80,7 +80,8 @@ export const addCarouselEvents = (carouselElement: HTMLElement, itemCount, carou
         },
       });
 
-      carouselElement.dispatchEvent(customEvent);
+      const root = carouselElement.getRootNode();
+      (root instanceof ShadowRoot ? root.host : carouselElement).dispatchEvent(customEvent);
       carouselElement.setAttribute('data-current', child);
     }
 
