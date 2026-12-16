@@ -153,14 +153,14 @@
     }
 
     &::scroll-button(left) {
-      display: inline-block;
+      display: var(--scroll-button-display, inline-block);
       position-area: var(--position-area-left, block-end center);
       content: '\f053' / 'Scroll left' !important;
       margin-left: calc(var(--button-height) * -1) !important;
     }
 
     &::scroll-button(right) {
-      display: inline-block;
+      display: var(--scroll-button-display, inline-block);
       position-area: var(--position-area-right, block-end center);
       content: '\f054' / 'Scroll right' !important;
       margin-right: calc(var(--button-height) * -1) !important;
