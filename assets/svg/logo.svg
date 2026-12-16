@@ -79,7 +79,7 @@
       </clipPath>
     </defs>
     
-    <g style="clip-path: url(#clippath); display: block">
+    <g style="clip-path: url(#clippath); display: var(--brand-light-mode-display, block);">
       <foreignObject class="logoBack" x="0" y="0" width="88" height="130">
         <div class="one-gradient" xmlns="http://www.w3.org/1999/xhtml"></div>
       </foreignObject>
