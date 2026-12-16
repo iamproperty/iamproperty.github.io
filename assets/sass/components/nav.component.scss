@@ -779,6 +779,11 @@ slot[name='menus'] {
     }
   }
 
+  > .text-center > .brand--insights {
+    font-size: 3rem;
+    margin-top: 1rem;
+  }
+
   :is(.lead, .strapline) {
     font-size: 1.125rem; /* 18/16 */
     line-height: 1.75rem; /* 28/16 */
