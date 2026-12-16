@@ -8,17 +8,10 @@
     @container (min-width: 62em) {
       --button-height: 0rem;
 
-      &::scroll-button(*) {
-        --button-height: 3rem;
-        margin-top: -1rem;
-      }
-      &::scroll-button(left) {
-        position-area: center inline-start;
-      }
-
-      &::scroll-button(right) {
-        position-area: center inline-end;
-      }
+      --position-area-left: center inline-start;
+      --position-area-right: center inline-end;
+      --scroll-button-margin-top: -1rem;
+      --scroll-button-height: 3rem;
     }
   }
   /* #endregion */
@@ -27,12 +20,12 @@
     iam-carousel {
       --button-height: 0;
     }
-    iam-carousel::scroll-button(*) {
-      display: none !important;
+    iam-carousel {
+      --scroll-button-display: none;
     }
   }
 
-    /* #region carousel inside of admin panel */
+  /* #region carousel inside of admin panel */
   .admin-panel {
     --hide-buttons: 1;
 
@@ -44,6 +37,32 @@
       --button-height: 0rem;
       --marker-mb: 0rem;
       margin-bottom: 0;
+    }
+  }
+  /* #endregion */
+
+  /* #region article cards */
+  iam-carousel.carousel--article-cards {
+    --card-head-height: 5rem;
+    --card-fs: 1rem;
+    --card-gap: 0.5rem;
+    --card-body-top-padding: 1rem;
+    --card-body-bottom-padding: 0.5rem;
+    --card-left-padding: 0.5rem;
+    --card-right-padding: 0.75rem;
+    --card-right-arrow-display: none;
+    --card-body-fs: 0.6875rem;
+    --card-body-lh: 1rem;
+
+    --card-footer-bottom-padding: 0.5rem;
+
+    --card-badges-top-padding: 0.5rem;
+    --card-badges-bottom-padding: 0;
+    --card-right-padding: 0.5rem;
+    --card-left-padding: 0.5rem;
+
+    iam-card {
+      --card-footer-bottom-padding: 0.5rem;
     }
   }
   /* #endregion */

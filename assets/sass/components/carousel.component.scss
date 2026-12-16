@@ -1,5 +1,6 @@
 @use '../_func' as *;
 @use '../elements/buttons';
+@use '../elements/carousel';
 
 *,
 *::before,
@@ -8,141 +9,6 @@
 }
 
 @layer components {
-
-  .carousel {
-    --button-height: 3rem;
-    --marker-height: 1.25rem;
-    --marker-mb: 1rem;
-
-    padding-inline: 0.5rem;
-    margin-inline: -0.5rem;
-    padding-bottom: calc(1rem + var(--button-height) + var(--marker-height) + var(--marker-mb));
-
-    margin-bottom: var(--carousel-mb, 2rem);
-    scroll-padding: 0.5rem;
-    display: grid;
-    grid-auto-flow: column;
-    gap: var(--gap);
-    anchor-scope: all;
-    anchor-name: --carousel;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    scroll-marker-group: before;
-    scroll-behavior: smooth;
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% / var(--count, 1)) - ((var(--gap) * (var(--count, 1) - 1)) / var(--count, 1)));
-  }
-
-
-  /* #region items */
-
-  ::slotted(*) {
-    container-type: scroll-state;
-    grid-column: auto !important;
-    min-height: 100%;
-    margin: 0;
-    scroll-snap-align: start;
-  }
-
-  @container style(--count) {
-    ::slotted(*) {
-      scroll-snap-align: unset;
-      scroll-snap-stop: unset;
-
-      &::scroll-marker {
-        display: none;
-      }
-    }
-  }
-
-  @container style(--count: 2) {
-    ::slotted(*:nth-child(2n + 1)) {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    ::slotted(*:nth-child(2n + 1))::scroll-marker {
-      display: block;
-    }
-  }
-
-  @container style(--count: 3) {
-    ::slotted(*:nth-child(3n + 1)) {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    ::slotted(*:nth-child(3n + 1))::scroll-marker {
-      display: block;
-    }
-  }
-  @container style(--count: 4) {
-    ::slotted(*:nth-child(4n + 1)) {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    ::slotted(*:nth-child(4n + 1))::scroll-marker {
-      display: block;
-    }
-  }
-
-  /* #endregion */
-
-  /* #region left and right buttons */
-  .carousel {
-    &::scroll-button(*) {
-      cursor: pointer;
-      position-anchor: --carousel;
-      background: none;
-      border: none;
-
-      font-size: 1rem !important;
-      padding: 0 !important;
-      margin-bottom: 0.5rem;
-      text-align: center;
-      width: var(--button-height);
-      height: var(--button-height);
-      align-content: center;
-      line-height: 1 !important;
-      overflow: hidden;
-      font-size: 1rem;
-      font-family: 'Font Awesome 7 Pro' !important;
-      display: none;
-      position: absolute;
-      position-area: block-end center;
-      border-radius: 50%;
-      margin-top: calc((var(--button-height) + var(--marker-height) + var(--marker-mb)) * -1);
-    }
-
-    &::scroll-button(left) {
-      display: inline-block;
-      //left: anchor(left);
-      content: '\f053' / 'Scroll left' !important;
-      margin-left: calc(var(--button-height) * -1) !important;
-    }
-
-    &::scroll-button(right) {
-      display: inline-block;
-      //right: anchor(right);
-      content: '\f054' / 'Scroll right' !important;
-      margin-right: calc(var(--button-height) * -1) !important;
-    }
-
-    &::scroll-button(*):disabled {
-      pointer-events: none;
-    }
-
-    &::scroll-button(*):is(:hover, :focus-visible) {
-      outline-offset: 5px;
-      background-color: var(--colour-light);
-      border-color: var(--colour);
-    }
-  }
-  /* #endregion */
-
 
   /* #region markers */
   .carousel {
@@ -202,8 +68,8 @@
   /* #endregion */
 
   /* #region count the number of items and set variables to hide the controls/markers */
-/*
-  .carousel:has(> *:first-child:last-child) {
+
+  .carousel[data-count='1'] {
     //--hide-buttons: 1;
     --hide-markers: 1;
   }
@@ -211,7 +77,7 @@
   .carousel {
     @container (min-width: 30em) and (max-width: 63em) {
       
-      &[data-smcols='2']:not(:has(> *:nth-child(3))) {
+      &[data-smcols='2']:not(.has-3nth) {
         //--hide-buttons: 1;
         --hide-markers: 1;
 
@@ -219,7 +85,7 @@
         --marker-height: 0rem;
         --marker-mb: 0rem;
       }
-      &[data-smcols='3']:not(:has(> *:nth-child(4))) {
+      &[data-smcols='3']:not(.has-4nth) {
         //--hide-buttons: 1;
         --hide-markers: 1;
 
@@ -227,7 +93,7 @@
         --marker-height: 0rem;
         --marker-mb: 0rem;
       }
-      &[data-smcols='4']:not(:has(> *:nth-child(5))) {
+      &[data-smcols='4']:not(.has-5nth) {
         //--hide-buttons: 1;
         --hide-markers: 1;
 
@@ -238,7 +104,7 @@
     }
 
     @container (min-width: 62em) {
-      &[data-mdcols='2']:not(:has(> *:nth-child(3))) {
+      &[data-mdcols='2']:not(.has-3nth) {
         --hide-buttons: 1;
         --hide-markers: 1;
 
@@ -246,7 +112,7 @@
         --marker-height: 0rem;
         --marker-mb: 0rem;
       }
-      &[data-mdcols='3']:not(:has(> *:nth-child(4))) {
+      &[data-mdcols='3']:not(.has-4nth) {
         --hide-buttons: 1;
         --hide-markers: 1;
 
@@ -254,7 +120,7 @@
         --marker-height: 0rem;
         --marker-mb: 0rem;
       }
-      &[data-mdcols='4']:not(:has(> *:nth-child(5))) {
+      &[data-mdcols='4']:not(.has-5nth) {
         --hide-buttons: 1;
         --hide-markers: 1;
 
@@ -264,44 +130,8 @@
       }
     }
   }
-    */
+    
   /* #endregion */
-
-  /* #region change the item count via queries */
-  .carousel {
-    &[data-xscols='2'] {
-      --count: 2;
-    }
-    &[data-xscols='3'] {
-      --count: 3;
-    }
-
-    @container (min-width: 30em) and (max-width: 62em) {
-      &[data-smcols='2'] {
-        --count: 2;
-      }
-      &[data-smcols='3'] {
-        --count: 3;
-      }
-      &[data-smcols='4'] {
-        --count: 4;
-      }
-    }
-
-    @container (min-width: 62em) {
-      &[data-mdcols='2'] {
-        --count: 2;
-      }
-      &[data-mdcols='3'] {
-        --count: 3;
-      }
-      &[data-mdcols='4'] {
-        --count: 4;
-      }
-    }
-  }
-  /* #endregion */
-
 
   /* #region hide controls/markers */
   .carousel {
@@ -325,7 +155,7 @@
   /* #endregion */
 
 
-
+  /* #region carousel controls */
   .carousel__controls {
     position-anchor: --carousel;
 
@@ -373,7 +203,7 @@
   @supports selector(::scroll-marker-group) {
     @container (max-width: 30em) {
       // Issue
-      .carousel:has(> *:nth-child(6)) {
+      .carousel.has-6nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -381,7 +211,7 @@
 
         --carousel-controls-display: block;
       }
-      .carousel:has(> *:nth-child(6))::part(carousel__progress-xs) {
+      .carousel.has-6nth .carousel__progress-xs {
         display: block;
       }
     }
@@ -391,7 +221,7 @@
         display: none !important;
       }
 
-      .carousel[data-smcols='2']:has(> *:nth-child(10)) {
+      .carousel[data-smcols='2'].has-10nth {
         //--button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -399,11 +229,16 @@
 
         --carousel-controls-display: block;
       }
-      .carousel[data-smcols='2']:has(> *:nth-child(10))::part(carousel__progress-sm) {
+
+      .carousel__progress-sm {
         display: block;
       }
 
-      .carousel[data-smcols='3']:has(> *:nth-child(15)) {
+      .carousel[data-smcols='2'].has-10nth .carousel__progress-sm {
+        display: block;
+      }
+
+      .carousel[data-smcols='3'].has-15nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -412,10 +247,10 @@
         --carousel-controls-display: block;
       }
 
-      .carousel[data-smcols='3']:has(> *:nth-child(15))::part(carousel__progress-sm) {
+      .carousel[data-smcols='3'].has-15nth .carousel__progress-sm {
         display: block;
       }
-      .carousel[data-smcols='4']:has(> *:nth-child(20)) {
+      .carousel[data-smcols='4'].has-20nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -424,7 +259,7 @@
         --carousel-controls-display: block;
       }
 
-      .carousel[data-smcols='4']:has(> *:nth-child(20))::part(carousel__progress-sm) {
+      .carousel[data-smcols='4'].has-20nth .carousel__progress-sm {
         display: block;
       }
     }
@@ -435,7 +270,7 @@
         display: none !important;
       }
 
-      .carousel[data-mdcols='2']:has(> *:nth-child(10)) {
+      .carousel[data-mdcols='2'].has-10nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -444,11 +279,11 @@
         --carousel-controls-display: block;
       }
 
-      .carousel[data-mdcols='2']:has(> *:nth-child(10))::part(carousel__progress-md) {
+      .carousel[data-mdcols='2'].has-10nth .carousel__progress-md {
         display: block;
       }
 
-      .carousel[data-mdcols='3']:has(> *:nth-child(15)) {
+      .carousel[data-mdcols='3'].has-15nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -457,10 +292,10 @@
         --carousel-controls-display: block;
       }
 
-      .carousel[data-mdcols='3']:has(> *:nth-child(15))::part(carousel__progress-md) {
+      .carousel[data-mdcols='3'].has-15nth .carousel__progress-md {
         display: block;
       }
-      .carousel[data-mdcols='4']:has(> *:nth-child(20)) {
+      .carousel[data-mdcols='4'].has-20nth {
         --button-height: 0rem;
 
         //--hide-buttons: 1;
@@ -469,52 +304,13 @@
         --carousel-controls-display: block;
       }
 
-      .carousel[data-mdcols='4']:has(> *:nth-child(20))::part(carousel__progress-md) {
+      .carousel[data-mdcols='4'].has-20nth .carousel__progress-md {
         display: block;
       }
-    }
-  }
-
-  /* #region thumbnails */
-  .carousel.thumbnails {
-    --hide-buttons: 1;
-    --hide-markers: 1;
-    --carousel-controls-display: block;
-
-    .carousel__pips {
-      height: 5rem;
     }
   }
 
   /* #endregion */
-
-  /* #region article cards */
-
-  .carousel.carousel--article-cards {
-    --card-head-height: 5rem;
-    --card-fs: 1rem;
-    --card-gap: 0.5rem;
-    --card-body-top-padding: 1rem;
-    --card-body-bottom-padding: 0.5rem;
-    --card-left-padding: 0.5rem;
-    --card-right-padding: 0.75rem;
-    --card-right-arrow-display: none;
-    --card-body-fs: 0.6875rem;
-    --card-body-lh: 1rem;
-
-    --card-footer-bottom-padding: 0.5rem;
-
-    --card-badges-top-padding: 0.5rem;
-    --card-badges-bottom-padding: 0;
-    --card-right-padding: 0.5rem;
-    --card-left-padding: 0.5rem;
-
-    iam-card {
-      --card-footer-bottom-padding: 0.5rem;
-    }
-  }
-  /* #endregion */
-
 
 
   /* #region progress bar */
@@ -650,6 +446,7 @@
 
   /* #endregion */
   
+  /* #region carousel pips */
   .carousel__pips {
     display: flex !important;
     flex-wrap: nowrap;
@@ -683,4 +480,20 @@
       }
     }
   }
+  /* #endregion */
+
+  
+  /* #region thumbnails */
+  .carousel.thumbnails {
+    --hide-buttons: 1;
+    --hide-markers: 1;
+    --carousel-controls-display: block;
+
+    .carousel__pips {
+      height: 5rem;
+    }
+  }
+
+  /* #endregion */
+
 }
