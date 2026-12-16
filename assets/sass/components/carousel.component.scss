@@ -174,27 +174,27 @@
       --carousel-controls-display: block;
     }
 
-    .carousel__progress-xs {
+    .carousel .carousel__progress-xs {
       display: block;
     }
 
     @container (min-width: 30em) and (max-width: 62em) {
-      .carousel__progress-xs {
+      .carousel .carousel__progress-xs {
         display: none;
       }
-      .carousel__progress-sm {
+      .carousel .carousel__progress-sm {
         display: block;
       }
     }
 
     @container (min-width: 62em) {
-      .carousel__progress-xs {
+      .carousel .carousel__progress-xs {
         display: none;
       }
-      .carousel__progress-sm {
+      .carousel .carousel__progress-sm {
         display: none;
       }
-      .carousel__progress-md {
+      .carousel .carousel__progress-md {
         display: block;
       }
     }
