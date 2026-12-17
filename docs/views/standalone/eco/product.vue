@@ -44,7 +44,7 @@
       <a href="/" slot="account">Control panel</a>
       <a href="/" slot="account">Contact us</a>
 
-      <STDNav slot="secondary" :get-access-token="() => null" data-mode="local" data-product="crm" data-preserve-logo></STDNav>
+      <STDNav slot="secondary" :get-access-token="() => null" data-mode="mock" data-product="crm"></STDNav>
     </Nav>
   </nav>
 

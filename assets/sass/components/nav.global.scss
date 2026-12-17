@@ -672,7 +672,7 @@ body[data-direction='down'].past100 nav:has(.nav--sticky) .nav--sticky {
       display: inline-block;
       margin-left: 1.5rem;
       margin-bottom: 0 !important;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       font-weight: bold;
 
       &:after {
@@ -693,6 +693,9 @@ body[data-direction='down'].past100 nav:has(.nav--sticky) .nav--sticky {
         padding: var(--option-padding) !important;
         float: left;
         clear: both;
+        max-width: 20rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .lead {
@@ -732,7 +735,9 @@ body[data-direction='down'].past100 nav:has(.nav--sticky) .nav--sticky {
 
     position: absolute;
     top: calc(100% + 0.5rem);
-    left: 1.5rem;
+    left: 0.75rem;
+
+    width: max-content;
   }
 
   :is(iam-nav, .iam-nav) > details[slot='secondary'][open] .summary-sub-title {
@@ -918,7 +923,7 @@ iam-nav #insights-button {
   outline: none!important;
   
   position: relative;
-  padding-left: 1.5rem;
+  padding-left: 1.7rem;
 
   svg {
     position: absolute;
@@ -927,6 +932,13 @@ iam-nav #insights-button {
     height: 1.8em !important;
     width: 1.8em !important;
   }
+}
+
+@layer elements {
+  iam-nav #insights-button {
+    font-weight: bold!important;
+  }
+
 }
 
 iam-nav #insights-button::before {
@@ -947,6 +959,7 @@ iam-nav #insights-button::before {
 @media screen and (max-width: 62em) {
   iam-nav #insights-button {
     margin: 1.5rem 0  0 0!important;
+    padding-left: 1.4rem!important;
   }
 }
 
