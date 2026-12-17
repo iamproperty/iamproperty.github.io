@@ -1,4 +1,13 @@
 import { ucfirst, isNumeric, zeroPad, uniqueID, resolvePath, formatData, prepareData, convertToNumber, convertToDate, convertToUnixTimestamp, isStringValidJSON } from './helpers.js';
+import {
+  appendFilterOptions,
+  createFilterDialog,
+  createFilterInput,
+  createFilterOperator,
+  filterOperators,
+  labelFilterOperator,
+  labelFilterValue,
+} from './table-filter-controls.js';
 
 // Enabled only by the local diagnostic override; no table content is recorded.
 export const profileTableStep = <T>(stage: string, action: () => T): T => {
@@ -203,6 +212,13 @@ export const highlightRows = (component): void => {
   });
 };
 
+export const setupPaginationControls = (component: HTMLElement, pagination: HTMLElement | null): void => {
+  if (!pagination) return;
+  for (const flag of ['data-page-jump', 'data-per-page', 'data-item-count']) {
+    if (component.hasAttribute(flag)) pagination.setAttribute(flag, 'true');
+  }
+};
+
 export const setupPagination = (component, table, pagination, form): void => {
 
   if(!pagination) return;
@@ -212,11 +228,8 @@ export const setupPagination = (component, table, pagination, form): void => {
   if (component.hasAttribute('data-show')) pagination.setAttribute('data-show', component.getAttribute('data-show'));
   if (component.hasAttribute('data-increment')) pagination.setAttribute('data-increment', component.getAttribute('data-increment'));
 
-  if (component.hasAttribute('data-page-jump')) pagination.setAttribute('data-page-jump', 'true');
-  if (component.hasAttribute('data-per-page')) pagination.setAttribute('data-per-page', 'true');
-  if (component.hasAttribute('data-item-count')) pagination.setAttribute('data-item-count', 'true');
+  setupPaginationControls(component, pagination);
   if (component.hasAttribute('data-loading')) pagination.setAttribute('data-loading', 'true');
-
   if (component.classList.contains('table--fullwidth')) pagination.setAttribute('data-minimal', 'true');
 
   if(!form) return;
@@ -560,6 +573,22 @@ export const addSelectboxes = (component, table): void => {
 
 };
 
+export const addActionbarSelectionListeners = (
+  actionbar: HTMLElement | null,
+  selectAll: () => void,
+  clearSelection: () => void,
+  options?: AddEventListenerOptions
+): void => {
+  actionbar?.addEventListener(
+    'selected',
+    ((event: CustomEvent) => {
+      if (event.detail.selected === 'all') selectAll();
+    }) as EventListener,
+    options
+  );
+  actionbar?.addEventListener('none-selected', clearSelection, options);
+};
+
 export const addSelectboxesEvents = (component, table, actionbar): void => {
 
   const selectrowcheckboxselector = table.classList.contains('tabled--filtered') ? '.filtered--matched .selectrow input[type="checkbox"]' : '.selectrow input[type="checkbox"]';
@@ -584,28 +613,25 @@ export const addSelectboxesEvents = (component, table, actionbar): void => {
     }
   });
 
-  actionbar?.addEventListener('selected', (event) => {
-    if (event.detail.selected == 'all') {
-
+  addActionbarSelectionListeners(
+    actionbar,
+    () => {
       Array.from(table.querySelectorAll(selectrowcheckboxselector)).forEach((input) => {
         input.checked = true;
       });
 
       const dispatchedEvent = new CustomEvent('all-rows-selected');
       component.dispatchEvent(dispatchedEvent);
-    }
-  });
-
-  actionbar?.addEventListener('none-selected', (event) => {
-
+    },
+    () => {
       Array.from(table.querySelectorAll('.selectrow input[type="checkbox"]')).forEach((input) => {
         input.checked = false;
       });
 
       const dispatchedEvent = new CustomEvent('all-rows-unselected');
       component.dispatchEvent(dispatchedEvent);
-
-  });
+    }
+  );
 };
 
 export const createSearchDataList = (component, table): void => {
@@ -1483,8 +1509,8 @@ export const resetHeadingFilters = (heading): void => {
 };
 
 
-export const populateFilterOptions = (filter, component, table, heading): void => {
-  if (!table) return;
+export const populateFilterOptions = (filter, component, table, heading): string[] => {
+  if (!table) return [];
 
   if(filter.options && Array.isArray(filter.options) && filter.options.length)
     return filter.options;
@@ -1517,6 +1543,26 @@ export const populateFilterOptions = (filter, component, table, heading): void =
 
 };
 
+export const createFilterActions = (
+  update: () => void,
+  reset?: () => void
+): { group: HTMLDivElement; updateButton: HTMLButtonElement } => {
+  const group = document.createElement('div');
+  group.className = 'btn-group pt-1';
+  const addButton = (label: string, action: () => void): HTMLButtonElement => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-action mb-0';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    group.appendChild(button);
+    return button;
+  };
+  const updateButton = addButton('Update', update);
+  if (reset) addButton('Reset', reset);
+  return { group, updateButton };
+};
+
 export const createFilterPopover = (component, table, heading, actionbar, pagination): void => {
 
   const filters = JSON.parse(heading.dataset.filters);
@@ -1543,184 +1589,76 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
     }
   });
 
-  const filtersPopover = document.createElement("dialog");
+  const filtersPopover = createFilterDialog('--filters-button');
 
-  filtersPopover.classList.add('dialog--inline-filter');
-  filtersPopover.style.setProperty('position-anchor', '--filters-button')
-  filtersPopover.setAttribute('popover','auto');
-
-  console.log('Cleaned Filters:', cleanedFilters);
   cleanedFilters.forEach((filter, index) => {
+    if (filter.value !== null && filter.value !== undefined && filter.value !== '') hasFilterValueSet = true;
 
-    if(filter.value !== null && filter.value !== undefined && filter.value !== ''){
-      hasFilterValueSet = true;
-    }
+    const type = heading.dataset.format || (filter.type ?? 'text');
+    const typedOperators = ['date', 'number', 'price'].includes(type);
+    const operators = type === 'select'
+      ? ['Equals']
+      : (typedOperators ? undefined : filter.operators) ?? filterOperators(type).map(ucfirst);
+    const selectedOperator = (filter.operator ?? (typedOperators ? 'Equals' : 'Contains')).toLowerCase();
+    const fieldset = document.createElement('fieldset');
+    const name = `filter-${index}`;
 
-    let filterType = filter.type ?? 'text';
-    let filterOperator = filter.operator ?? 'Contains';
-    const filterFieldset = document.createElement("fieldset");
-
-
-    // double check the heading has a data-field-type attribute
-    if(heading.dataset.format) {
-      filterType = heading.dataset.format;
-    }
-
-    // Add the filter options in here if they arent present
-    let filterOptions = populateFilterOptions(filter, component, table, heading);
-
-    // #region Create the operators select
-    let filterOperators = filter.operators ?? ['Contains','Does not contain', 'Equals', 'Does not equal', 'Begins with', 'Ends with'];
-
-    console.log('Filter Type:', filterType);
-    if(filterType == 'date'){
-      filterOperators = ['Equals', 'Does not equal','Before','After','Between'];
-      filterOperator = filter.operator ?? 'Equals';
-      filterOptions = [];
-    }
-
-    if(filterType == 'number'){
-      filterOperators = ['Equals', 'Does not equal','Less than','Greater than','Between'];
-      filterOperator = filter.operator ?? 'Equals';
-    }
-
-    if(filterType == 'price'){
-      filterOperators = ['Equals', 'Does not equal','Less than','Greater than','Between'];
-      filterOperator = filter.operator ?? 'Equals';
-    }
-
-    if(filterType == 'select')
-      filterOperators = ['Equals'];
-
-    if(filterOperators && Array.isArray(filterOperators) && filterOperators.length == 1 && filterOperators[0].toLowerCase() == 'equals'){
-      filterFieldset.insertAdjacentHTML('beforeend',
-      /* HTML */`<input type="hidden" name="filter-${index}-operator" data-operator value="${filterOperators[0].toLowerCase()}">`);
-    }
-    else if(filterOperators && Array.isArray(filterOperators)){
-
-      let operatorsOptions = '';
-
-      filterOperators.forEach(operator => {
-        operatorsOptions += `<option ${ operator.toLowerCase() == filterOperator.toLowerCase() ? 'selected="selected"' : ''} value="${operator.toLowerCase()}">${operator}</option>`;
-      });
-
-      filterFieldset.insertAdjacentHTML('beforeend',
-      /* HTML */`<label class="mb-0 text-heading w-100">
-        <span class="visually-hidden">Operator</span>
-        <select name="filter-${index}-operator" class="mt-0 select--minimal" data-operator>
-          ${operatorsOptions}
-        </select>
-      </label>`);
-    }
-    // #endregion
-
-    // #region Create the filter input
-    if(filterType != 'select' ){
-
-      let icon = filterType == 'date' ? 'fa-regular fa-calendar-days' : 'fa-solid fa-magnifying-glass';
-      let prefixIcon = '';
-
-      if(filterType == 'number'){
-        icon = '';
-      }
-      else if(filterType == 'price'){
-        icon = '';
-        prefixIcon = 'fa-regular fa-sterling-sign';
-      }
-
-      let inputType = filterType;
-      let filterValue = filter.value;
-      let filterValue2 = '';
-
-      if(filter.operator && filter.operator.toLowerCase() == 'between' && filter.value){
-        filterValue = filter.value.split(',')[0] ?? '';
-        filterValue2 = filter.value.split(',')[1] ?? '';
-      }
-
-      if(filterType == 'price'){
-        // Hide the pound sign for price inputs as its in the icon
-        filterValue = filterValue?.replace('£','');
-        filterValue2 = filterValue2?.replace('£','');
-        inputType = 'number';
-      }
-
-      filterFieldset.insertAdjacentHTML('beforeend',
-        /* HTML */`
-        <label class="mb-0" data-filter-label>
-          <span class="visually-hidden">Filter</span>
-          <span>
-          ${prefixIcon ? `<span class="prefix ${prefixIcon}"></span>` : ''}
-          <input type="${inputType}" name="filter-${index}" value="${filterValue ?? ''}" ${filterOptions.length ? `list="filter-${index}-options"` : ''}  autofocus autocomplete="off" />
-          ${icon ? `<span class="suffix ${icon}"></span>` : ''}
-          </span>
-        </label>`);
-
-      // This second input is only used when the operator is "between" and the filter type is not a select box
-      filterFieldset.insertAdjacentHTML('beforeend',
-        /* HTML */`
-        <label class="mb-0" data-filter-label>
-          <span class="visually-hidden">Filter</span>
-          <span>
-          ${prefixIcon ? `<span class="prefix ${prefixIcon}"></span>` : ''}
-          <input type="${inputType}" name="filter-${index}-2" value="${filterValue2 ?? ''}" ${filterOptions.length ? `list="filter-${index}-options"` : ''}  autofocus autocomplete="off" />
-          ${icon ? `<span class="suffix ${icon}"></span>` : ''}
-          </span>
-        </label>`);
-    }
-    // #endregion
-
-    // #region Create the list of values
-
-    if(filterOptions){
-      let filterOptionsHTML = '';
-
-      filterOptions.forEach(option => {
-
-        let optionDisplay = option;
-
-        if(filterType == 'number'){
-          optionDisplay = String(convertToNumber(option));
+    if (Array.isArray(operators)) {
+      if (operators.length === 1 && operators[0].toLowerCase() === 'equals') {
+        const operator = document.createElement('input');
+        operator.type = 'hidden';
+        operator.name = `${name}-operator`;
+        operator.setAttribute('data-operator', '');
+        operator.value = 'equals';
+        fieldset.appendChild(operator);
+      } else {
+        const operator = createFilterOperator(operators);
+        operator.name = `${name}-operator`;
+        for (const option of operator.options) {
+          option.defaultSelected = option.value === selectedOperator;
         }
-        else if(filterType == 'price'){
-          // Hide the pound sign for price inputs as its in the icon
-          optionDisplay = option?.replace('£','');
-          optionDisplay = optionDisplay?.replaceAll(',','');
-        }
-
-        filterOptionsHTML += `<option ${ option.trim() == filter.value ? 'selected="selected"' : ''}>${optionDisplay.trim()}</option>`;
-      });
-
-      if(filterType != 'select')
-        filterFieldset.insertAdjacentHTML('beforeend',`<datalist id="filter-${index}-options">${filterOptionsHTML}</datalist>`);
-      else
-        filterFieldset.insertAdjacentHTML('beforeend',/* HTML */`<label class="mb-0">
-          <span class="visually-hidden">Filter</span>
-          <select name="filter-${index}" class="mt-0">
-            ${filterOptionsHTML}
-          </select>
-        </label>`);
+        fieldset.appendChild(labelFilterOperator(operator));
+      }
     }
-    // #endregion
 
-    filtersPopover.insertAdjacentElement('beforeend',filterFieldset);
+    const options = type === 'date' ? [] : populateFilterOptions(filter, component, table, heading);
+    const displayOptions = options.map((option) => {
+      if (type === 'number') return String(convertToNumber(option)).trim();
+      if (type === 'price') return option.replace('\u00a3', '').replaceAll(',', '').trim();
+      return option.trim();
+    });
+
+    if (type === 'select') {
+      const select = document.createElement('select');
+      select.name = name;
+      select.className = 'mt-0';
+      appendFilterOptions(select, displayOptions);
+      options.forEach((option, optionIndex) => {
+        select.options[optionIndex].defaultSelected = option.trim() == filter.value;
+      });
+      fieldset.appendChild(labelFilterValue('Filter', select, type, false));
+    } else {
+      const values = filter.operator?.toLowerCase() === 'between' && filter.value
+        ? filter.value.split(',')
+        : [filter.value];
+      const list = document.createElement('datalist');
+      list.id = `${name}-options`;
+      appendFilterOptions(list, displayOptions);
+      [name, `${name}-2`].forEach((inputName, inputIndex) => {
+        const input = createFilterInput(type);
+        input.name = inputName;
+        const value = values[inputIndex] ?? '';
+        input.defaultValue = type === 'price' ? value.replace('\u00a3', '') : value;
+        input.autofocus = true;
+        if (options.length) input.setAttribute('list', list.id);
+        fieldset.appendChild(labelFilterValue('Filter', input, type));
+      });
+      fieldset.appendChild(list);
+    }
+    filtersPopover.appendChild(fieldset);
   });
 
-
-  // #region Create buttons
-  const filterButtonGroup = document.createElement("div");
-  filterButtonGroup.classList.add('btn-group');
-  filterButtonGroup.classList.add('pt-1');
-
-  const filterButton = document.createElement("button");
-  filterButton.setAttribute('type','button');
-  filterButton.classList.add('btn');
-  filterButton.classList.add('btn-action');
-  filterButton.classList.add('mb-0');
-  filterButton.textContent = 'Update';
-
-  filterButton.addEventListener('click', (event) => {
-
-    updateHeadingFilters(heading, filtersPopover);
+  const filtersChanged = (): void => {
     filterAdvancedTable(component, table, actionbar, pagination);
     filtersPopover.hidePopover();
 
@@ -1729,36 +1667,17 @@ export const createFilterPopover = (component, table, heading, actionbar, pagina
     });
 
     component.dispatchEvent(submitEvent);
-  });
-
-  filterButtonGroup.insertAdjacentElement('beforeend',filterButton);
-
-  if(hasFilterValueSet) {
-
-    const filterResetButton = document.createElement("button");
-    filterResetButton.setAttribute('type','button');
-    filterResetButton.classList.add('btn');
-    filterResetButton.classList.add('btn-action');
-    filterResetButton.classList.add('mb-0');
-    filterResetButton.textContent = 'Reset';
-
-    filterResetButton.addEventListener('click', (event) => {
-
-      resetHeadingFilters(heading);
-      filterAdvancedTable(component, table, actionbar, pagination);
-      filtersPopover.hidePopover();
-
-      const submitEvent = new CustomEvent('filters-updated', {
-        detail: getInlineFilters(component, table)
-      });
-
-      component.dispatchEvent(submitEvent);
-    });
-
-    filterButtonGroup.insertAdjacentElement('beforeend',filterResetButton);
-  }
-  filtersPopover.insertAdjacentElement('beforeend',filterButtonGroup);
-  // #endregion
+  };
+  const updateFilters = (): void => {
+    updateHeadingFilters(heading, filtersPopover);
+    filtersChanged();
+  };
+  const resetFilters = (): void => {
+    resetHeadingFilters(heading);
+    filtersChanged();
+  };
+  const { group } = createFilterActions(updateFilters, hasFilterValueSet ? resetFilters : undefined);
+  filtersPopover.appendChild(group);
 
   component.insertAdjacentElement('beforeend',filtersPopover);
 
