@@ -278,6 +278,7 @@
     display: none;
   }
 
+
   :host(.has-secondary) .menu__secondary {
     display: block;
     margin-left: -1.5rem;
@@ -450,7 +451,7 @@
   }
 
   ::slotted(a[slot='secondary']:not(#insights-button)) {
-    font-size: 0.75rem !important;
+    font-size: 0.875rem !important;
     line-height: 2rem !important;
     margin: 0 0 0 1.5rem !important;
 
