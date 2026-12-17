@@ -913,7 +913,7 @@ iam-nav #insights-button {
   outline: none!important;
   
   position: relative;
-  padding-left: 1.5rem;
+  padding-left: 1.7rem;
 
   svg {
     position: absolute;
@@ -949,6 +949,7 @@ iam-nav #insights-button::before {
 @media screen and (max-width: 62em) {
   iam-nav #insights-button {
     margin: 1.5rem 0  0 0!important;
+    padding-left: 1.4rem!important;
   }
 }
 
