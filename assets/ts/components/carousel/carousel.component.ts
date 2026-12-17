@@ -91,10 +91,10 @@ class iamCarousel extends HTMLElement {
     // #region Thumbnails
     const carouselPips = this.shadowRoot.querySelector('.carousel__pips');
 
-    if (carouselElement.querySelector('[data-thumbnail]')) {
-      const thumbnailImages = this.generateThumbnailList(carouselElement);
+    if (this.querySelector('[data-thumbnail]')) {
+      const thumbnailImages = this.generateThumbnailList(this);
       carouselElement.classList.add('thumbnails');
-      carouselPips.innerHTML = this.generatePipsHTML(carouselElement, thumbnailImages);
+      carouselPips.innerHTML = this.generatePipsHTML(this, thumbnailImages);
     }
 
     carouselPips.addEventListener('click', (event) => {

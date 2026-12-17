@@ -3,13 +3,13 @@
 @layer elements {
 
   :is(iam-carousel:not(:defined), .carousel) {
-    --button-height: 3rem;
-    --marker-height: 1.25rem;
-    --marker-mb: 1rem;
+    --button-height-default: 3rem;
+    --marker-height-default: 1.25rem;
+    --marker-mb-default: 1rem;
 
     padding-inline: 0.5rem;
     margin-inline: -0.5rem;
-    padding-bottom: calc(1rem + var(--button-height) + var(--marker-height) + var(--marker-mb));
+    padding-bottom: calc(1rem + var(--button-height, var(--button-height-default)) + var(--marker-height, var(--marker-height-default)) + var(--marker-mb, var(--marker-mb-default)));
 
     margin-bottom: var(--carousel-mb, 2rem);
     scroll-padding: 0.5rem;
@@ -138,8 +138,8 @@
       padding: 0 !important;
       margin-bottom: 0.5rem;
       text-align: center;
-      width: var(--scroll-button-height, var(--button-height));
-      height: var(--scroll-button-height, var(--button-height));
+      width: var(--scroll-button-height, var(--button-height, var(--button-height-default)));
+      height: var(--scroll-button-height, var(--button-height, var(--button-height-default)));
       align-content: center;
       line-height: 1 !important;
       overflow: hidden;
@@ -149,21 +149,21 @@
       position: absolute;
       position-area: block-end center;
       border-radius: 50%;
-      margin-top: var(--scroll-button-margin-top, calc((var(--button-height) + var(--marker-height) + var(--marker-mb)) * -1));
+      margin-top: var(--scroll-button-margin-top, calc((var(--button-height, var(--button-height-default)) + var(--marker-height, var(--marker-height-default)) + var(--marker-mb, var(--marker-mb-default))) * -1));
     }
 
     &::scroll-button(left) {
       display: var(--scroll-button-display, inline-block);
       position-area: var(--position-area-left, block-end center);
       content: '\f053' / 'Scroll left' !important;
-      margin-left: calc(var(--button-height) * -1) !important;
+      margin-left: calc(var(--button-height, var(--button-height-default)) * -1) !important;
     }
 
     &::scroll-button(right) {
       display: var(--scroll-button-display, inline-block);
       position-area: var(--position-area-right, block-end center);
       content: '\f054' / 'Scroll right' !important;
-      margin-right: calc(var(--button-height) * -1) !important;
+      margin-right: calc(var(--button-height, var(--button-height-default)) * -1) !important;
     }
 
     &::scroll-button(*):disabled {

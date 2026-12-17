@@ -27,8 +27,8 @@
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain;
-      grid-auto-columns: var(--marker-height); /* Magic number */
-      grid-auto-rows: var(--marker-height); /* Magic number */
+      grid-auto-columns: var(--marker-height, var(--marker-height-default)); /* Magic number */
+      grid-auto-rows: var(--marker-height, var(--marker-height-default)); /* Magic number */
 
       overflow-x: auto;
       top: auto;
@@ -37,7 +37,7 @@
       justify-items: center;
       align-items: center;
       padding-block: 0;
-      margin-bottom: var(--marker-mb);
+      margin-bottom: var(--marker-mb, var(--marker-mb-default));
       left: anchor(center);
       transform: translate(-50%, 0);
     }
