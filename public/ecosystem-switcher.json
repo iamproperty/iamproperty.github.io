@@ -12,7 +12,7 @@
             "type": "navigation-group",
             "id": "leadgen",
             "attributes": {
-                "title": "Lead generation",
+                "title": "Lead Generation",
                 "sections": [
                     {
                         "id": "leadgen-mtk-features",
@@ -22,7 +22,7 @@
                         "links": [
                             {
                                 "id": "mtk-all-features",
-                                "title": "Marketing Toolkit all features",
+                                "title": "Marketing Toolkit homepage",
                                 "productKey": "mtk",
                                 "featureKey": "productAccess",
                                 "isAvailable": true,
@@ -58,7 +58,7 @@
                             },
                             {
                                 "id": "mtk-recent-sales-success",
-                                "title": "Recent sales success",
+                                "title": "Recent sales 20/20",
                                 "productKey": "mtk",
                                 "featureKey": "recentSalesSuccess",
                                 "isAvailable": true,
@@ -137,22 +137,10 @@
                     },
                     {
                         "id": "ma-mtk-features",
-                        "title": "Marketing toolkit features",
+                        "title": "Marketing Toolkit features",
                         "description": null,
                         "layout": "double",
                         "links": [
-                            {
-                                "id": "mtk-market-appraisal-overview",
-                                "title": "Market Appraisal overview",
-                                "productKey": "mtk",
-                                "featureKey": "marketAppraisalsOverview",
-                                "isAvailable": true,
-                                "destinations": {
-                                    "linkedEnabled": "__MTK_BASE_URL__/MarketAppraisals/Sales/Overview?sg_Id=12&s_Id=4001&tt_Id=1&isnew=1",
-                                    "linkedDisabled": "https://iamproperty.com/ecosystem/marketing-toolkit/",
-                                    "unlinked": "https://iamproperty.com/ecosystem/marketing-toolkit/"
-                                }
-                            },
                             {
                                 "id": "mtk-add-sales-appraisal",
                                 "title": "Add sales appraisal",
@@ -191,7 +179,7 @@
                             },
                             {
                                 "id": "mtk-sales-presentation-reporting",
-                                "title": "Sales presentation reporting",
+                                "title": "Sales appraisal overview",
                                 "productKey": "mtk",
                                 "featureKey": "salesPresentationReporting",
                                 "isAvailable": true,
@@ -239,7 +227,7 @@
                             },
                             {
                                 "id": "mtk-lettings-presentation-reporting",
-                                "title": "Lettings presentation reporting",
+                                "title": "Lettings appraisal overview",
                                 "productKey": "mtk",
                                 "featureKey": "lettingsPresentationReporting",
                                 "isAvailable": true,
@@ -258,7 +246,7 @@
             "type": "navigation-group",
             "id": "insights",
             "attributes": {
-                "title": "Insights",
+                "title": "Market Data",
                 "sections": [
                     {
                         "id": "insights-mtk-features",
@@ -268,7 +256,7 @@
                         "links": [
                             {
                                 "id": "mtk-property-insights",
-                                "title": "Property insights",
+                                "title": "Property search",
                                 "productKey": "mtk",
                                 "featureKey": "productAccess",
                                 "isAvailable": true,
@@ -351,7 +339,7 @@
                 "sections": [
                     {
                         "id": "onboarding-movebutler-features",
-                        "title": "movebutler features",
+                        "title": "movebutler Conveyancing features",
                         "description": null,
                         "layout": "default",
                         "links": [
@@ -377,6 +365,14 @@
                                     "linkedEnabled": "__MB_BASE_URL__/ic/add-new-property",
                                     "linkedDisabled": "https://iamproperty.com/ecosystem/movebutler-onboarding/compliance/",
                                     "unlinked": "https://iamproperty.com/ecosystem/movebutler-onboarding/compliance/"
+                                },
+                                "visibility": {
+                                    "hideWhenAny": [
+                                        {
+                                            "productKey": "crm",
+                                            "featureKey": "productAccess"
+                                        }
+                                    ]
                                 }
                             },
                             {
@@ -406,7 +402,7 @@
                                 "featureKey": "productAccess",
                                 "isAvailable": true,
                                 "destinations": {
-                                    "linkedEnabled": "__CRM_BASE_URL__/Search#tabSearchSalesCompliances",
+                                    "linkedEnabled": "__CRM_BASE_URL__/Search#tabSearchPropertiesSales",
                                     "linkedDisabled": "https://iamproperty.com/ecosystem/iamproperty-crm/",
                                     "unlinked": "https://iamproperty.com/ecosystem/iamproperty-crm/"
                                 }
@@ -487,7 +483,7 @@
                             },
                             {
                                 "id": "crm-sales-properties",
-                                "title": "Sales Properties",
+                                "title": "Sales properties",
                                 "productKey": "crm",
                                 "featureKey": "salesDashboard",
                                 "isAvailable": true,
@@ -499,7 +495,7 @@
                             },
                             {
                                 "id": "crm-sales-progression",
-                                "title": "Sales Progression",
+                                "title": "Sales progression",
                                 "productKey": "crm",
                                 "featureKey": "salesDashboard",
                                 "isAvailable": true,
@@ -523,6 +519,18 @@
                                 "featureKey": "lettingsDashboard",
                                 "isAvailable": true,
                                 "destinations": {
+                                    "linkedEnabled": "__CRM_BASE_URL__/Dashboards/Lettings",
+                                    "linkedDisabled": "https://iamproperty.com/ecosystem/iamproperty-crm/sales-and-lettings-crm/",
+                                    "unlinked": "https://iamproperty.com/ecosystem/iamproperty-crm/sales-and-lettings-crm/"
+                                }
+                            },
+                            {
+                                "id": "crm-lettings-properties",
+                                "title": "Lettings properties",
+                                "productKey": "crm",
+                                "featureKey": "lettingsDashboard",
+                                "isAvailable": true,
+                                "destinations": {
                                     "linkedEnabled": "__CRM_BASE_URL__/Search#tabSearchPropertiesLettings",
                                     "linkedDisabled": "https://iamproperty.com/ecosystem/iamproperty-crm/sales-and-lettings-crm/",
                                     "unlinked": "https://iamproperty.com/ecosystem/iamproperty-crm/sales-and-lettings-crm/"
@@ -530,7 +538,7 @@
                             },
                             {
                                 "id": "crm-property-maintenance",
-                                "title": "Property Maintenance",
+                                "title": "Property maintenance",
                                 "productKey": "crm",
                                 "featureKey": "lettingsDashboard",
                                 "isAvailable": true,
@@ -562,7 +570,7 @@
                         "links": [
                             {
                                 "id": "crm-sales-reporting",
-                                "title": "Sales Reporting",
+                                "title": "Sales reporting",
                                 "productKey": "crm",
                                 "featureKey": "reportingDashboard",
                                 "isAvailable": true,
@@ -609,7 +617,7 @@
                 "sections": [
                     {
                         "id": "auction-iamsold-features",
-                        "title": "iamsold features",
+                        "title": "Auction features",
                         "description": null,
                         "layout": "default",
                         "links": [
@@ -674,13 +682,25 @@
                 "sections": [
                     {
                         "id": "conveyancing-movebutler-features",
-                        "title": "movebutler features",
+                        "title": "movebutler onboarding features",
                         "description": null,
                         "layout": "default",
                         "links": [
                             {
                                 "id": "movebutler-conveyancing-opportunities",
                                 "title": "Conveyancing opportunities",
+                                "productKey": "movebutler",
+                                "featureKey": "hasConveyancing",
+                                "isAvailable": true,
+                                "destinations": {
+                                    "linkedEnabled": "__MB_BASE_URL__/ic/conveyancing/cases/all?from=2026-02-11",
+                                    "linkedDisabled": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/",
+                                    "unlinked": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/"
+                                }
+                            },
+                            {
+                                "id": "movebutler-unquoted-conveyancing-opportunities",
+                                "title": "Unquoted conveyancing opportunities",
                                 "productKey": "movebutler",
                                 "featureKey": "hasConveyancing",
                                 "isAvailable": true,
@@ -716,24 +736,12 @@
                             },
                             {
                                 "id": "movebutler-my-conveyancers",
-                                "title": "My conveyancers",
+                                "title": "My solicitors",
                                 "productKey": "movebutler",
                                 "featureKey": "hasConveyancing",
                                 "isAvailable": true,
                                 "destinations": {
                                     "linkedEnabled": "__MB_BASE_URL__/ic/conveyancing/solicitors/panel",
-                                    "linkedDisabled": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/",
-                                    "unlinked": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/"
-                                }
-                            },
-                            {
-                                "id": "movebutler-conveyancing-marketplace",
-                                "title": "Conveyancing marketplace",
-                                "productKey": "movebutler",
-                                "featureKey": "hasConveyancing",
-                                "isAvailable": true,
-                                "destinations": {
-                                    "linkedEnabled": "__MB_BASE_URL__/ic/conveyancing/solicitors",
                                     "linkedDisabled": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/",
                                     "unlinked": "https://iamproperty.com/ecosystem/movebutler-onboarding/conveyancing-your-way/"
                                 }

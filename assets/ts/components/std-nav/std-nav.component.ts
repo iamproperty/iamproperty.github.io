@@ -339,7 +339,7 @@ class iamSTDNav extends HTMLElement {
       if (isSecondary) {
 
         nav.insertAdjacentHTML('beforeend',
-          /* HTML */ `<a href="${getNavigationEnvironment(mode).hub}/dashboard" target="_blank" slot="secondary" class="btn btn-action ms-2" id="insights-button">
+          /* HTML */ `<a href="${getNavigationEnvironment(mode).hub}/dashboard" target="_blank" slot="secondary" class="btn btn-action" id="insights-button">
             <svg viewBox="0 0 130 130" preserveAspectRatio="xMinYMid meet">
               <title>iam property insights</title>
               ${this.oSVG}
