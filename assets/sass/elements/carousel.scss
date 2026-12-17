@@ -1,0 +1,181 @@
+@use '../_func' as *;
+
+@layer elements {
+
+  :is(iam-carousel:not(:defined), .carousel) {
+    --button-height-default: 3rem;
+    --marker-height-default: 1.25rem;
+    --marker-mb-default: 1rem;
+
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    padding-bottom: calc(1rem + var(--button-height, var(--button-height-default)) + var(--marker-height, var(--marker-height-default)) + var(--marker-mb, var(--marker-mb-default)));
+
+    margin-bottom: var(--carousel-mb, 2rem);
+    scroll-padding: 0.5rem;
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--gap);
+    anchor-scope: all;
+    anchor-name: --carousel;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    scroll-marker-group: before;
+    scroll-behavior: smooth;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% / var(--count, 1)) - ((var(--gap) * (var(--count, 1) - 1)) / var(--count, 1)));
+  }
+
+  /* #region items */
+  :is(iam-carousel:not(:defined), .carousel) > *,
+  ::slotted(*) {
+    container-type: scroll-state;
+    grid-column: auto !important;
+    min-height: 100%;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  
+  @container style(--count) {
+    :is(iam-carousel:not(:defined), .carousel) > *,
+    ::slotted(*) {
+      scroll-snap-align: unset;
+      scroll-snap-stop: unset;
+
+      &::scroll-marker {
+        display: none;
+      }
+    }
+  }
+
+  @container style(--count: 2) {
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(2n + 1),
+    ::slotted(*:nth-child(2n + 1)) {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(2n + 1)::scroll-marker,
+    ::slotted(*:nth-child(2n + 1))::scroll-marker {
+      display: block;
+    }
+  }
+
+  @container style(--count: 3) {
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(3n + 1),
+    ::slotted(*:nth-child(3n + 1)) {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(3n + 1)::scroll-marker,
+    ::slotted(*:nth-child(3n + 1))::scroll-marker {
+      display: block;
+    }
+  }
+
+  @container style(--count: 4) {
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(4n + 1),
+    ::slotted(*:nth-child(4n + 1)) {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    :is(iam-carousel:not(:defined), .carousel) > *:nth-child(4n + 1)::scroll-marker,
+    ::slotted(*:nth-child(4n + 1))::scroll-marker {
+      display: block;
+    }
+  }
+  /* #endregion */
+
+  /* #region change the item count via queries */
+  :is(iam-carousel:not(:defined), .carousel) {
+    &[data-xscols='2'] {
+      --count: 2;
+    }
+    &[data-xscols='3'] {
+      --count: 3;
+    }
+
+    @container (min-width: 30em) and (max-width: 62em) {
+      &[data-smcols='2'] {
+        --count: 2;
+      }
+      &[data-smcols='3'] {
+        --count: 3;
+      }
+      &[data-smcols='4'] {
+        --count: 4;
+      }
+    }
+
+    @container (min-width: 62em) {
+      &[data-mdcols='2'] {
+        --count: 2;
+      }
+      &[data-mdcols='3'] {
+        --count: 3;
+      }
+      &[data-mdcols='4'] {
+        --count: 4;
+      }
+    }
+  }
+  /* #endregion */
+
+  /* #region left and right buttons */
+  :is(iam-carousel:not(:defined), .carousel) {
+    &::scroll-button(*) {
+      cursor: pointer;
+      position-anchor: --carousel;
+      background: none;
+      border: none;
+
+      font-size: 1rem !important;
+      padding: 0 !important;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      width: var(--scroll-button-height, var(--button-height, var(--button-height-default)));
+      height: var(--scroll-button-height, var(--button-height, var(--button-height-default)));
+      align-content: center;
+      line-height: 1 !important;
+      overflow: hidden;
+      font-size: 1rem;
+      font-family: 'Font Awesome 7 Pro' !important;
+      display: var(--scroll-button-display, none);
+      position: absolute;
+      position-area: block-end center;
+      border-radius: 50%;
+      margin-top: var(--scroll-button-margin-top, calc((var(--button-height, var(--button-height-default)) + var(--marker-height, var(--marker-height-default)) + var(--marker-mb, var(--marker-mb-default))) * -1));
+    }
+
+    &::scroll-button(left) {
+      display: var(--scroll-button-display, inline-block);
+      position-area: var(--position-area-left, block-end center);
+      content: '\f053' / 'Scroll left' !important;
+      margin-left: calc(var(--button-height, var(--button-height-default)) * -1) !important;
+    }
+
+    &::scroll-button(right) {
+      display: var(--scroll-button-display, inline-block);
+      position-area: var(--position-area-right, block-end center);
+      content: '\f054' / 'Scroll right' !important;
+      margin-right: calc(var(--button-height, var(--button-height-default)) * -1) !important;
+    }
+
+    &::scroll-button(*):disabled {
+      pointer-events: none;
+    }
+
+    &::scroll-button(*):is(:hover, :focus-visible) {
+      outline-offset: 5px;
+      background-color: var(--colour-light);
+      border-color: var(--colour);
+    }
+  }
+  /* #endregion */
+
+}

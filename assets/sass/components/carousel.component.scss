@@ -1,5 +1,6 @@
 @use '../_func' as *;
 @use '../elements/buttons';
+@use '../elements/carousel';
 
 *,
 *::before,
@@ -8,6 +9,310 @@
 }
 
 @layer components {
+
+  /* #region markers */
+  .carousel {
+    &::scroll-marker-group {
+      position: absolute;
+      position-anchor: --carousel;
+      container: marker-group / inline-size;
+      display: grid;
+      place-content: safe center;
+      box-sizing: border-box;
+      border-radius: var(--radius-round);
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+      inline-size: 100%;
+      max-inline-size: 100cqi;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      grid-auto-columns: var(--marker-height, var(--marker-height-default)); /* Magic number */
+      grid-auto-rows: var(--marker-height, var(--marker-height-default)); /* Magic number */
+
+      overflow-x: auto;
+      top: auto;
+      bottom: anchor(bottom);
+      grid-auto-flow: column;
+      justify-items: center;
+      align-items: center;
+      padding-block: 0;
+      margin-bottom: var(--marker-mb, var(--marker-mb-default));
+      left: anchor(center);
+      transform: translate(-50%, 0);
+    }
+  }
+
+  ::slotted(*)::scroll-marker {
+    content: '';
+    scroll-snap-align: start;
+    cursor: pointer;
+    text-decoration: none;
+    interactivity: auto;
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #a5ecfd; /* Magic colour */
+    border: none;
+  }
+
+  ::slotted(*)::scroll-marker:target-current {
+    border-color: var(--colour-info);
+    background: var(--colour-info);
+    width: 1rem;
+    height: 1rem;
+    min-height: 1rem;
+    margin-inline: 0.125rem; /* Magic number */
+  }
+  /* #endregion */
+
+  /* #region count the number of items and set variables to hide the controls/markers */
+
+  .carousel[data-count='1'] {
+    //--hide-buttons: 1;
+    --hide-markers: 1;
+  }
+
+  .carousel {
+    @container (min-width: 30em) and (max-width: 63em) {
+      
+      &[data-smcols='2']:not(.has-3nth) {
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        //--button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+      &[data-smcols='3']:not(.has-4nth) {
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        //--button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+      &[data-smcols='4']:not(.has-5nth) {
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        //--button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+    }
+
+    @container (min-width: 62em) {
+      &[data-mdcols='2']:not(.has-3nth) {
+        --hide-buttons: 1;
+        --hide-markers: 1;
+
+        --button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+      &[data-mdcols='3']:not(.has-4nth) {
+        --hide-buttons: 1;
+        --hide-markers: 1;
+
+        --button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+      &[data-mdcols='4']:not(.has-5nth) {
+        --hide-buttons: 1;
+        --hide-markers: 1;
+
+        --button-height: 0rem;
+        --marker-height: 0rem;
+        --marker-mb: 0rem;
+      }
+    }
+  }
+    
+  /* #endregion */
+
+  /* #region hide controls/markers */
+  .carousel {
+    @container style(--hide-buttons) {
+      --button-height: 0rem;
+
+      &::scroll-button(*) {
+        display: none;
+      }
+    }
+
+    @container style(--hide-markers) {
+      --marker-height: 0rem;
+      --marker-mb: 0rem;
+
+      &::scroll-marker-group {
+        display: none;
+      }
+    }
+  }
+  /* #endregion */
+
+
+  /* #region carousel controls */
+  .carousel__controls {
+    position-anchor: --carousel;
+
+    top: auto;
+    left: anchor(left);
+    right: anchor(right);
+    bottom: anchor(bottom);
+
+  }
+
+  @supports not selector(::scroll-marker-group) {
+    .carousel {
+      --button-height: 0rem;
+      //--marker-height: 0rem;
+      --marker-mb: 0rem;
+      --carousel-controls-display: block;
+    }
+
+    .carousel .carousel__progress-xs {
+      display: block;
+    }
+
+    @container (min-width: 30em) and (max-width: 62em) {
+      .carousel .carousel__progress-xs {
+        display: none;
+      }
+      .carousel .carousel__progress-sm {
+        display: block;
+      }
+    }
+
+    @container (min-width: 62em) {
+      .carousel .carousel__progress-xs {
+        display: none;
+      }
+      .carousel .carousel__progress-sm {
+        display: none;
+      }
+      .carousel .carousel__progress-md {
+        display: block;
+      }
+    }
+  }
+
+  @supports selector(::scroll-marker-group) {
+    @container (max-width: 30em) {
+      // Issue
+      .carousel.has-6nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+      .carousel.has-6nth .carousel__progress-xs {
+        display: block;
+      }
+    }
+
+    @container (min-width: 30em) and (max-width: 63em) {
+      .carousel__progress-xs {
+        display: none !important;
+      }
+
+      .carousel[data-smcols='2'].has-10nth {
+        //--button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel__progress-sm {
+        display: block;
+      }
+
+      .carousel[data-smcols='2'].has-10nth .carousel__progress-sm {
+        display: block;
+      }
+
+      .carousel[data-smcols='3'].has-15nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel[data-smcols='3'].has-15nth .carousel__progress-sm {
+        display: block;
+      }
+      .carousel[data-smcols='4'].has-20nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel[data-smcols='4'].has-20nth .carousel__progress-sm {
+        display: block;
+      }
+    }
+
+    @container (min-width: 62em) {
+      .carousel__progress-xs,
+      .carousel__progress-sm {
+        display: none !important;
+      }
+
+      .carousel[data-mdcols='2'].has-10nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel[data-mdcols='2'].has-10nth .carousel__progress-md {
+        display: block;
+      }
+
+      .carousel[data-mdcols='3'].has-15nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel[data-mdcols='3'].has-15nth .carousel__progress-md {
+        display: block;
+      }
+      .carousel[data-mdcols='4'].has-20nth {
+        --button-height: 0rem;
+
+        //--hide-buttons: 1;
+        --hide-markers: 1;
+
+        --carousel-controls-display: block;
+      }
+
+      .carousel[data-mdcols='4'].has-20nth .carousel__progress-md {
+        display: block;
+      }
+    }
+  }
+
+  /* #endregion */
+
+
   /* #region progress bar */
   .carousel__controls {
     display: var(--carousel-controls-display, none);
@@ -140,6 +445,8 @@
   }
 
   /* #endregion */
+  
+  /* #region carousel pips */
   .carousel__pips {
     display: flex !important;
     flex-wrap: nowrap;
@@ -173,4 +480,20 @@
       }
     }
   }
+  /* #endregion */
+
+  
+  /* #region thumbnails */
+  .carousel.thumbnails {
+    --hide-buttons: 1;
+    --hide-markers: 1;
+    --carousel-controls-display: block;
+
+    .carousel__pips {
+      height: 5rem;
+    }
+  }
+
+  /* #endregion */
+
 }
