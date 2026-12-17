@@ -1,0 +1,8 @@
+{
+  "data": [
+    { "id": 1, "property": "Willow House", "location": "York" },
+    { "id": 2, "property": "Park View", "location": "Leeds" },
+    { "id": 3, "property": "Oak Cottage", "location": "Durham" }
+  ],
+  "meta": { "total": 3, "current_page": 1 }
+}

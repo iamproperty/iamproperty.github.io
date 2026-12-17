@@ -207,7 +207,7 @@
       <a href="#reset">Reset</a>
     </div>
 
-    <Integration component="carousel" componentName="iam-carousel">
+    <Integration component="notification" componentName="iam-notification">
       <template #web-component>
         <pre><code>{{`<!-- Inline -->
 <iam-notification data-status="danger" data-dismiss="">
@@ -281,22 +281,6 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>dismiss-btn</th>
-              <td>Button to close the notification</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
 
     <Versions pdf="/pdfs/inline-notifications.pdf">

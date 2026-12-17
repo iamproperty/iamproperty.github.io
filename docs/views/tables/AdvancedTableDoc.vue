@@ -10,7 +10,6 @@
   import Integration from '../Integration.vue';
   import Versions from '../Versions.vue';
 
-  import { table as events } from '../../events.js';
 
 
   import desktopImg from '../../img/table/tables-desktop.png';

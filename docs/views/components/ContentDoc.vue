@@ -38,7 +38,7 @@
       be overwritten. So if any fallback text is still present then the component is not working correctly.
     </p>
 
-    <Integration component="search" componentName="search">
+    <Integration component="content" componentName="iam-content">
       <template #web-component>
         <pre><code>{{`<Content :data-url="http://www.domain.com">
         <h2>Default content</h2>
@@ -89,24 +89,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>content-loaded</th>
-              <td>When the content is loaded</td>
-              <td>{ detail: { url: '{URL}' } }</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
 
     <Versions>

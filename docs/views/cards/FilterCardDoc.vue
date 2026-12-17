@@ -7,7 +7,6 @@
   import Versions from '../Versions.vue';
   import TrackEvents from '../TrackEvents.vue';
 
-  import { filtercard as events } from '../../events.js';
 </script>
 <template>
   <TrackEvents selector="iam-filter-card" :events="['select-card', 'unselect-card']"></TrackEvents>
@@ -167,23 +166,6 @@
         </table>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (body)</th>
-              <td>The default slot adds content to the body of the card.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #classes>
         <table>
           <thead>
@@ -197,66 +179,13 @@
               <th>.colour-{var}</th>
               <td>To create the status card look a clour needs to be defined via a colour class.</td>
             </tr>
-            <tr>
-              <th>.card--flag</th>
-              <td>Adds a flag to the right hand corner of the flag</td>
-            </tr>
           </tbody>
         </table>
       </template>
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>body</th>
-              <td>The main content of the card</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--card-left-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-right-padding</th>
-              <td>Controls the padding of all the parts, the card head image ignores this.</td>
-            </tr>
-            <tr>
-              <th>--card-head-height</th>
-              <td>Controls the height of the head.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>On click the active state needs to be toggled</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
     <Versions pdf="/pdfs/filter-card.pdf">

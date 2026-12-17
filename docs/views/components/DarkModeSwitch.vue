@@ -1,5 +1,6 @@
 <script setup>
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/type-header.png';
   import DarkMode from '../../../src/components/DarkMode/DarkMode.vue';
 </script>
@@ -29,5 +30,6 @@
         ><label class="toggle"><input type="checkbox" name="dark-mode" />Dark mode</label></DarkMode
       >
     </div>
+    <Integration component="darkmode" />
   </main>
 </template>

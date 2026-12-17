@@ -9,7 +9,6 @@
   import TableIntegration from './components/TableIntegration.vue';
   import Versions from '../Versions.vue';
 
-  import { table as events } from '../../events.js';
 
 </script>
 

@@ -8,7 +8,6 @@
   import headerImg from '../../img/cards-header.png';
   import Menu from '@/components/Menu/Menu.vue';
 
-  import { menu as events } from '../../events.js';
 </script>
 <template>
   <TrackEvents selector="iam-menu" :events="['open', 'closed']"></TrackEvents>
@@ -688,26 +687,6 @@
           </thead>
           <tbody>
             <tr>
-              <th>.menu-sm</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu-md</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu-lg</th>
-              <td>Setes a width on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu--height-sm</th>
-              <td>Sets a height on the menu</td>
-            </tr>
-            <tr>
-              <th>.menu--height-lg</th>
-              <td>Sets a height on the menu</td>
-            </tr>
-            <tr>
               <th>.selectable (on the button)</th>
               <td>Allows for the button to have a selected class when clicked</td>
             </tr>
@@ -715,35 +694,11 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>inner</th>
-              <td>A container div</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #dispatched-events>
-        <span v-html="events"></span>
-      </template>
-
       <template #criteria>
         <ul>
           <li>The menu should be keyboard controllable</li>
           <li>Child buttons and input fields should be kept extendable via JavaScript events</li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
     <Versions pdf="/pdfs/menu.pdf">

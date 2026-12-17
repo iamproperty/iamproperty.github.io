@@ -950,30 +950,6 @@
         </table>
       </template>
 
-      <template #dispatched-events>
-        <table>
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Dispatched</th>
-              <th>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>address-unknown</th>
-              <td>When a user checks the address unknown checkbox</td>
-              <td></td>
-            </tr>
-            <tr>
-              <th>address-known</th>
-              <td>When a user unchecks the address unknown checkbox</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #criteria>
         <!-- #region Search -->
         <strong class="lead d-block pb-2">Search Functionality:</strong>

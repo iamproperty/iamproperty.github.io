@@ -131,23 +131,6 @@
 `}}</code></pre>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default</th>
-              <td>This is the content of the accordion item</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #attr>
         <table>
           <thead>
@@ -189,26 +172,6 @@
               <td>
                 If set the content of the tab will not loaded intially and will be loaded after the user has clicked on
                 the accordion link.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #classes>
-        <table>
-          <thead>
-            <tr>
-              <th>Class</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>accordion-keep-open</th>
-              <td>
-                Adding a class of accordion-keep-open to the accordion will stop the items from closing when another one
-                is opened.
               </td>
             </tr>
           </tbody>

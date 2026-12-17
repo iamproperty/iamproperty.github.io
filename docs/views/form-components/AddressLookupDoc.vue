@@ -462,42 +462,6 @@
         </table>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>input</th>
-              <td>The main search input field</td>
-            </tr>
-            <tr>
-              <th>suffix</th>
-              <td>The search button next to the main input field</td>
-            </tr>
-            <tr>
-              <th>manualButton</th>
-              <td>The use manual address button</td>
-            </tr>
-            <tr>
-              <th>button</th>
-              <td>The use postcode lookup button</td>
-            </tr>
-            <tr>
-              <th>edit-button</th>
-              <td>The button on the filled in address to edit address</td>
-            </tr>
-            <tr>
-              <th>remove-button</th>
-              <td>The button on the filled in address to remove address</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
     <Versions pdf="/pdfs/address_finder.pdf">
       <table>

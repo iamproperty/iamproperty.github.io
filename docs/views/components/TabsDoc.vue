@@ -8,7 +8,6 @@
 
   import { RouterLink } from 'vue-router';
 
-  import { tabs as events } from '../../events.js';
 </script>
 
 <template>
@@ -426,24 +425,7 @@
       </template>
 
       <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Slot</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (tabs)</th>
-              <td>The default slot is where the individual tab links or tab components are added.</td>
-            </tr>
-            <tr>
-              <th>Default (tab)</th>
-              <td>In the individual tab component, the default slot is where the tab content should be added.</td>
-            </tr>
-          </tbody>
-        </table>
+        <p>Place each tab panel's content after the summary inside its <code>details</code> element.</p>
       </template>
 
       <template #classes>
@@ -466,63 +448,6 @@
                 selected, instead of an underline.
               </td>
             </tr>
-            <tr>
-              <th>tabs--dropdown</th>
-              <td>
-                When this class is added to the component, when viewing the tabbed area on a mobile or tablet device, a
-                dropdown will show with the tab options instead of the actual tabs.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>tabs</th>
-              <td>The wrapper around all of the tabs and their content</td>
-            </tr>
-            <tr>
-              <th>wrapper</th>
-              <td>The div which contains the tab links</td>
-            </tr>
-            <tr>
-              <th>tab-links</th>
-              <td>The inner wrapper for the div with horizontally scrolls when necessary.</td>
-            </tr>
-            <tr>
-              <th>next-button</th>
-              <td>The next button used in conjunction with the tabs--guided class.</td>
-            </tr>
-            <tr>
-              <th>tab-link</th>
-              <td>The individual button elements to trigger tabs.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
-      <template #vars>
-        <table>
-          <thead>
-            <tr>
-              <th>Var</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>--colour-tab-underline</th>
-              <td>The colour used for the underline when hovering over a tab, or when the tab is active.</td>
-            </tr>
           </tbody>
         </table>
       </template>
@@ -537,9 +462,6 @@
             them.
           </li>
         </ul>
-      </template>
-      <template #data-layer>
-        <span v-html="events"></span>
       </template>
     </Integration>
 

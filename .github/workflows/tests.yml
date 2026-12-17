@@ -29,3 +29,29 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:insights
       - run: npm run test:insights:sandbox
+
+  visual-snapshots:
+    name: Component snapshots
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: npm
+      - run: npm ci --force
+      - run: npm run snapshots -- --base "$SNAPSHOT_BASE"
+        env:
+          SNAPSHOT_BASE: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component-snapshots
+          path: .visual-snapshots/
+          include-hidden-files: true

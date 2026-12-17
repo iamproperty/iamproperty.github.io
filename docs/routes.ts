@@ -2011,7 +2011,6 @@ const routes: Array<any> = [
       },
     ],
   },
-
   {
     path: '/data-layer',
     component: () => import('./views/DataLayer.vue'),
@@ -2029,6 +2028,15 @@ const routes: Array<any> = [
       title: 'Browser Support | iamkey',
     },
     searchterms: 'browser support, compatibility, testing',
+  },
+  {
+    path: '/stage',
+    component: () => import('./views/stage.vue'),
+    name: 'Stage',
+    meta: {
+      title: 'Stage | iamkey',
+    },
+    searchterms: 'stage, component stage',
   },
   {
     path: '/:pathMatch(.*)*',

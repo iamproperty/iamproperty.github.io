@@ -1,6 +1,7 @@
 <script setup>
   import Header from '@/components/Header/Header.vue';
   import Video from '@/components/Video/Video.vue';
+  import Integration from '../Integration.vue';
 </script>
 
 <template>
@@ -14,5 +15,6 @@
 
     <Video id="video" data-youtube="lROFZaJcVug"></Video>
     <Video id="video2" data-vimeo="1028915961"></Video>
+    <Integration component="video" />
   </main>
 </template>
