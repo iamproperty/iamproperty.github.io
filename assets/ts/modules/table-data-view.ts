@@ -437,8 +437,10 @@ export class TableDataView {
         const list = document.createElement('datalist');
         list.id = `${dialog.id}-${filterIndex}-options`;
         appendFilterOptions(list, suggestions);
-        first.setAttribute('list', list.id);
-        second.setAttribute('list', list.id);
+        if(type !== 'date') {
+          first.setAttribute('list', list.id);
+          second.setAttribute('list', list.id);
+        }
         fieldset.append(list);
       }
       const updateRange = (): void => {
