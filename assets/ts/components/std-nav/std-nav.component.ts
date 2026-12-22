@@ -265,13 +265,25 @@ class iamSTDNav extends HTMLElement {
       const template = document.createElement('template');
       template.innerHTML = `<a href="${getEnvUrl(mode, 'iap')}" slot="secondary">iamproperty</a>
                             <a href="${getEnvUrl(mode, 'crm')}/MyDay" slot="secondary">CRM</a>
-                            <a href="${getEnvUrl(mode, 'iap')}/ic/dashboard" slot="secondary">movebutler</a>
-                            <a href="${getEnvUrl(mode, 'iap')}/auction" slot="secondary">iamsold</a>`;
+                            <a href="${getEnvUrl(mode, 'iap')}/ic/dashboard" slot="secondary" data-product-link="movebutler">movebutler</a>
+                            <a href="${getEnvUrl(mode, 'iap')}/auction" slot="secondary" data-product-link="auction">iamsold</a>`;
 
       this.generatedNavigation = Array.from(template.content.children);
       this.before(template.content);
+    
+      /*Because my.iamproperty.com is the URL for 3 of the links we need to be more 
+      specific about how we show the link as selected for movebutler and iamsold */
 
-      nav.querySelector(`a[href*='${window.location.hostname}'][slot="secondary"]`)?.classList.add('selected');
+      let isMbLink = window.location.pathname.indexOf('/ic') > -1;
+      let isAuctionLink = window.location.pathname.indexOf('/ias') > -1 || window.location.pathname.indexOf('/auction') > -1;
+
+      if(isMbLink) {
+        nav.querySelector(`[data-product-link="movebutler"]`)?.classList.add('selected');
+      } else if (isAuctionLink){
+        nav.querySelector(`[data-product-link="auction"]`)?.classList.add('selected');
+      } else {
+        nav.querySelector(`a[href*='${window.location.hostname}'][slot="secondary"]`)?.classList.add('selected');
+      }
 
       return;
     }
