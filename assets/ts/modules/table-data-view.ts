@@ -397,13 +397,13 @@ export class TableDataView {
     }> = [];
     definitions.forEach((filter, filterIndex) => {
       const fieldset = document.createElement('fieldset');
-      const type = heading.dataset.format || filter.type || 'text';
+      const type = filter.type || heading.dataset.format || 'text';
       const suggestions = filterSuggestions(this.data.records, column, filter);
       const operators = filterOperators(type);
       const operator = createFilterOperator(operators.map(ucfirst));
-      operator.value = (filter.operator || operators[0]).toLowerCase();
-      // Set the filter operator to "contains" for empty text filters
-
+      operator.value = type === 'text' && !activeFilter(filter)
+        ? 'contains'
+        : (filter.operator || operators[0]).toLowerCase();
       fieldset.appendChild(labelFilterOperator(operator));
       const inputType = ['date', 'number', 'price'].includes(type) ? type : 'text';
       const first = type === 'select' ? document.createElement('select') : createFilterInput(inputType);

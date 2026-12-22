@@ -225,7 +225,7 @@ function inlineFilters() {
     host.setData(records, {
       rowKey: 'id',
       columns: [
-        { key: 'name', label: 'Property', filters: true },
+        { key: 'name', label: 'Property', filters: [{ type: 'text', operator: 'equals' }] },
         { key: 'price', label: 'Price', format: 'price', filters: [{ type: 'price' }] },
         { key: 'date', label: 'Date', format: 'date', filters: [{ type: 'date' }] },
         { key: 'branch', label: 'Branch', filters: [{ type: 'select', options: ['North', 'South'] }] },
@@ -238,7 +238,10 @@ function inlineFilters() {
       host.querySelector(`[data-filter-btn][data-column-index="${index}"]`).click();
       return host.querySelector('dialog');
     };
+    // Insights copies display metadata onto headings after the data view renders.
+    host.querySelector('[data-filter-btn]').closest('th').dataset.format = 'number';
     let dialog = open(0);
+    assert.equal(dialog.querySelector('[data-operator]').value, 'contains');
     assert.equal(dialog.classList.contains('dialog--inline-filter'), true);
     assert.equal(dialog.getAttribute('popover'), 'auto');
     assert.equal(dialog.querySelector('form'), null, 'Sandboxed filters must not create forms');
@@ -250,12 +253,14 @@ function inlineFilters() {
     assert.ok(Array.from(input.list.options).some((option) => option.value === 'Property 4999'));
     assert.equal(w.document.activeElement, input);
     assert.equal(host.querySelector('[data-filter-btn]').getAttribute('aria-expanded'), 'true');
-    input.value = 'Property 4999';
+    input.value = 'ERTY 4999';
     dialog.querySelector('[data-filter-update]').click();
     assert.equal(host.getMatchingRecords().length, 1);
     assert.equal(host.querySelector('dialog'), null);
     assert.equal(w.document.activeElement, host.querySelector('[data-filter-btn]'));
     dialog = open(0);
+    assert.equal(dialog.querySelector('[data-operator]').value, 'contains');
+    assert.equal(dialog.querySelector('input').value, 'ERTY 4999');
     assert.equal(
       dialog.querySelector('input').list.options.length,
       5000,
