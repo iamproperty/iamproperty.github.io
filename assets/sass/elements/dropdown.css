@@ -208,8 +208,11 @@
   :is(.dropdown, datalist, select, [popover]) .optgroup{
     display: none;
     padding: 0;
-    border-bottom: 1px solid var(--border-color, grey) !important;
     margin-bottom: 0.25rem !important;
+
+    &:has(~ *:not(.js-hide)) {
+      border-bottom: 1px solid var(--border-color, grey) !important;
+    }
   }
   :is(.dropdown, datalist, select, [popover]) .optgroup:before {
     content: attr(value);
@@ -226,6 +229,45 @@
     display: block;
   }
   
+  /* #endregion */
+
+  /* #region with a details element */
+
+  :is(.dropdown, datalist, [popover]) details {
+    padding-bottom: 0 !important;
+
+    &:not(:has(option:not(.js-hide))) {
+      display: none !important;
+    }
+
+    &:has(~ *:not(.js-hide)) {
+      margin-bottom: 0.25rem !important;
+      border-bottom: 1px solid var(--border-color, grey) !important;
+    }
+
+    summary {
+      font-size: 1rem !important;
+      position: relative;
+      padding-block: var(--option-padding) !important;
+      padding-right: 2rem;
+      margin: 0 !important;
+
+      &:after {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        content: '\f078';
+        font-size: 0.7em;
+      }
+    }
+
+    &[open] {
+      summary:after {
+        content: '\f077';
+      }
+    }
+  }
   /* #endregion */
 
   /* #region Dropdown headings */

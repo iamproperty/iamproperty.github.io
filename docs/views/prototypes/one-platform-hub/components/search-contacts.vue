@@ -53,19 +53,31 @@
         class="input--sm box-shadow w-100 mw-100"
         placeholder="Search iamproperty contact book"
       />
-      <datalist id="contacts" ref="dialogElement"  >
-        <option
-          value="Auction Specialist team"
-          data-phone="0191 234 5678"
-          data-email="auction@iamproperty.com"
-          @click="openContact"
-        ></option>
-        <option
-          value="Movebutler compliance team"
-          data-phone="0191 234 5678"
-          data-email="auction@iamproperty.com"
-          @click="openContact"
-        ></option>
+      <datalist id="contacts" ref="dialogElement">
+        <details>
+          <summary><i class="fa-solid fa-users me-1"></i>Contacts</summary>
+          <option
+            value="Auction Specialist team"
+            data-phone="0191 234 5678"
+            data-email="auction@iamproperty.com"
+            @click="openContact"
+          ></option>
+          <option
+            value="Auction Specialist team"
+            data-phone="0191 234 5678"
+            data-email="auction@iamproperty.com"
+            @click="openContact"
+          ></option>
+        </details>
+        <details>
+          <summary><i class="fa-solid fa-users me-1"></i>Movebutler compliance team</summary>
+          <option
+            value="Movebutler compliance team"
+            data-phone="0191 234 5678"
+            data-email="auction@iamproperty.com"
+            @click="openContact"
+          ></option>
+        </details>
       </datalist>
     </Search>
   </label>
