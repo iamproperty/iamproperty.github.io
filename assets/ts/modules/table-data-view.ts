@@ -403,7 +403,7 @@ export class TableDataView {
       const operator = createFilterOperator(operators.map(ucfirst));
       operator.value = (filter.operator || operators[0]).toLowerCase();
       // Set the filter operator to "contains" for empty text filters
-      if((filter.value == null || filter.value === '') && filter.type === 'text') {
+      if((filter.value == null || filter.value === '') && filter.type === 'text' && operators.includes('contains')) {
         operator.value = "contains";
       }
       fieldset.appendChild(labelFilterOperator(operator));
