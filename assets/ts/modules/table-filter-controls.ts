@@ -77,6 +77,7 @@ export const labelFilterValue = (
   else if (!['select', 'number', 'price'].includes(type)) wrapper.appendChild(icon('suffix fa-solid fa-magnifying-glass'));
   label.appendChild(wrapper);
   label.querySelector('input[type="date"] + .suffix')?.addEventListener('click', () => {
+    console.log('hey');
     (label.querySelector('input[type="date"]') as HTMLInputElement)?.showPicker?.();
   });
   return label;
