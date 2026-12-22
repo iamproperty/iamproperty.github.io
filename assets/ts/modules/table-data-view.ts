@@ -433,14 +433,12 @@ export class TableDataView {
       second.value = inputValue(values[1]);
       const secondLabel = labelFilterValue('To', second, type);
       fieldset.append(labelFilterValue('Value', first, type), secondLabel);
-      if (type !== 'select' && suggestions.length) {
+      if (type !== 'select' && type !== 'date'&& suggestions.length) {
         const list = document.createElement('datalist');
         list.id = `${dialog.id}-${filterIndex}-options`;
         appendFilterOptions(list, suggestions);
-        if(type !== 'date') {
-          first.setAttribute('list', list.id);
-          second.setAttribute('list', list.id);
-        }
+        first.setAttribute('list', list.id);
+        second.setAttribute('list', list.id);
         fieldset.append(list);
       }
       const updateRange = (): void => {
