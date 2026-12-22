@@ -1,3 +1,8 @@
+// Looker advanced expressions use unescaped commas to separate alternatives.
+export const escapeLookerPattern = (value: string): string => value.replace(/[,^]/g, '^$&');
+
+export const unescapeLookerPattern = (value: string): string => value.replace(/\^([,^])/g, '$1');
+
 export const filterOperators = (type = 'text'): string[] => {
   if (type === 'select') return ['equals', 'does not equal'];
   if (type === 'date') return ['equals', 'does not equal', 'before', 'after', 'between'];

@@ -7,6 +7,7 @@ import {
   filterOperators,
   labelFilterOperator,
   labelFilterValue,
+  unescapeLookerPattern,
 } from './table-filter-controls.js';
 
 // Enabled only by the local diagnostic override; no table content is recorded.
@@ -1430,6 +1431,10 @@ export const cleanFilterValues = (filters): Array<any> => {
     if(filterValue?.startsWith("-") || filterValue?.startsWith("not+") || filterValue?.startsWith("not ")){
       filter.operator = 'Does not equal';
       filterValue = filterValue.startsWith("-") ? filterValue.slice(1) : filterValue.slice(4);
+    }
+
+    if (filterValue?.startsWith('%') || filterValue?.endsWith('%')) {
+      filterValue = unescapeLookerPattern(filterValue);
     }
 
     if(filterValue?.startsWith("[")){

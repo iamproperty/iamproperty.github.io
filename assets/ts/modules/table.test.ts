@@ -3,6 +3,7 @@ import { createElement, installTestDom } from './test-dom.ts';
 import {
   addActionbarSelectionListeners,
   addSelectboxes,
+  cleanFilterValues,
   createAppliedFilterButton,
   createFilterActions,
   fixTableCells,
@@ -12,11 +13,23 @@ import {
   setupPaginationControls,
 } from './table.ts';
 import { formatData } from './helpers.ts';
-import { appendFilterOptions, createFilterDialog, createFilterInput, createFilterOperator, labelFilterValue } from './table-filter-controls.ts';
+import { appendFilterOptions, createFilterDialog, createFilterInput, createFilterOperator, escapeLookerPattern, labelFilterValue } from './table-filter-controls.ts';
+import { matchesColumnFilter } from './table-data-columns.ts';
 
 installTestDom();
 
 describe('Shared table controls', () => {
+  it('keeps literal commas in a Contains filter through a Looker reload', () => {
+    const value = 'Smith, Jane, Jr';
+    const pattern = escapeLookerPattern(value);
+    expect(pattern === 'Smith^, Jane^, Jr');
+    const [filter] = cleanFilterValues([{ type: 'text', operator: 'contains', value: `%${pattern}%` }]);
+    expect(filter.value === value);
+    expect(matchesColumnFilter('Owner: Smith, Jane, Jr.', filter));
+    expect(!matchesColumnFilter('Owner: Smith, John', filter));
+    expect(cleanFilterValues([{ value: '[10,20]' }])[0].value === '10,20');
+  });
+
   it('builds labelled filter controls and keeps option values as text', () => {
     const dialog = createFilterDialog('--price-filter');
     expect(dialog.getAttribute('popover') === 'auto');

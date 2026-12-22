@@ -2,6 +2,7 @@
 // #region imports
 import { createApp, ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { escapeLookerPattern } from '../../../../assets/ts/modules/table-filter-controls';
 // #endregion
 
 // #region Load design system components
@@ -312,8 +313,14 @@ onMounted(async () => {
 
         console.log('Processing filter:', filter);
 
-        // Make sure string is kept intacked if it contains commas
+        // Keep literal commas separate from Looker's list and range separators.
         switch (filter.operator.toLowerCase()) {
+          case "contains":
+          case "does not contain":
+          case "begins with":
+          case "ends with":
+            filterValue = escapeLookerPattern(filterValue);
+            break;
           case "equals":
           case "does not equal":
               if(filterValue.includes(',')) {
