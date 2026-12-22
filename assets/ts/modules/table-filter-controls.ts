@@ -71,9 +71,14 @@ export const labelFilterValue = (
   };
   if (type === 'price') wrapper.appendChild(icon('prefix fa-regular fa-sterling-sign'));
   wrapper.appendChild(control);
-  if (type === 'date') wrapper.appendChild(icon('suffix fa-regular fa-calendar-days'));
+  if (type === 'date') {
+    wrapper.appendChild(icon('suffix fa-regular fa-calendar-days'));
+  }
   else if (!['select', 'number', 'price'].includes(type)) wrapper.appendChild(icon('suffix fa-solid fa-magnifying-glass'));
   label.appendChild(wrapper);
+  label.querySelector('input[type="date"] + .suffix')?.addEventListener('click', () => {
+    (label.querySelector('input[type="date"]') as HTMLInputElement)?.showPicker?.();
+  });
   return label;
 };
 
