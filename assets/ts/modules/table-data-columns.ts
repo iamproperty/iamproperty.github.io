@@ -1,12 +1,7 @@
 import type { DataColumn, DataFilter, TableRecord } from './table-data';
+import { filterOperators } from './table-filter-controls';
 
-export const filterOperators = (type = 'text'): string[] => {
-  if (type === 'select') return ['equals', 'does not equal'];
-  if (type === 'date') return ['equals', 'does not equal', 'before', 'after', 'between'];
-  if (type === 'number' || type === 'price')
-    return ['equals', 'does not equal', 'less than', 'greater than', 'between'];
-  return ['contains', 'does not contain', 'equals', 'does not equal', 'begins with', 'ends with'];
-};
+export { filterOperators };
 
 export const activeFilter = (filter: DataFilter): boolean =>
   filter.value !== undefined && filter.value !== null && filter.value !== '';
