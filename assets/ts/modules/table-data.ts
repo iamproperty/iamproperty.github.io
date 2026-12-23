@@ -1,4 +1,4 @@
-import { activeFilter, compareColumn, matchesColumnFilter } from './table-data-columns';
+import { activeFilter, compareColumn, matchesColumnFilter, resolveDateFilter } from './table-data-columns';
 export type TableRecord = Record<string, unknown>;
 export type RowId = string | number;
 export type RowKey = string | ((record: TableRecord) => RowId);
@@ -70,7 +70,9 @@ export class TableData {
     columns.forEach((column) => {
       if (!column.filters) return;
       const defaults =
-        Array.isArray(column.filters) && column.filters.length ? column.filters : [{ type: column.format || 'text' }];
+        Array.isArray(column.filters) && column.filters.length
+          ? column.filters.map((filter) => resolveDateFilter(column, filter))
+          : [{ type: column.format || 'text' }];
       // Snapshot definitions, not the live user filters or caller-owned arrays.
       const signature = JSON.stringify(
         defaults.map((filter) => ({

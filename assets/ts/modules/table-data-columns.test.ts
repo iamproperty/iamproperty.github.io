@@ -44,6 +44,18 @@ describe('Data-backed column filtering and sorting', () => {
     }
   });
 
+  it('uses date comparisons for date columns with generic text filters', () => {
+    const data = new TableData();
+    data.replace([{ id: 1, listed: '22/10/2026' }, { id: 2, listed: '23/10/2026' }]);
+    data.configureColumns([{
+      key: 'listed',
+      format: 'date',
+      filters: [{ type: 'text', operator: 'Contains', value: '2026-10-22' }],
+    }]);
+    expect(data.columnFilters.get('listed')![0].type === 'date');
+    expect(data.matching.length === 1 && data.matching[0].id === 1);
+  });
+
   it('retains user filters only while the configured definitions remain unchanged', () => {
     const data = new TableData();
     data.replace([

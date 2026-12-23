@@ -227,7 +227,7 @@ function inlineFilters() {
       columns: [
         { key: 'name', label: 'Property', filters: [{ type: 'text', operator: 'equals' }] },
         { key: 'price', label: 'Price', format: 'price', filters: [{ type: 'price' }] },
-        { key: 'date', label: 'Date', format: 'date', filters: [{ type: 'date' }] },
+        { key: 'date', label: 'Date', format: 'date', filters: [{ type: 'text', operator: 'contains' }] },
         { key: 'branch', label: 'Branch', filters: [{ type: 'select', options: ['North', 'South'] }] },
       ],
     });
@@ -299,6 +299,8 @@ function inlineFilters() {
     dialog.querySelector('[data-filter-update]').click();
     assert.equal(host.getMatchingRecords().length, 3);
     dialog = open(2);
+    assert.equal(dialog.querySelector('[data-operator]').value, 'equals');
+    assert.ok(dialog.querySelector('option[value="between"]'));
     assert.equal(dialog.querySelector('datalist'), null);
     assert.equal(dialog.querySelector('input').type, 'date');
     dialog.querySelector('input').value = '2026-01-02';

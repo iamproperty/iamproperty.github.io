@@ -1,5 +1,5 @@
 import { cleanFilterValues, fixTableCells } from './table';
-import { readHeaderColumns, filterOperators } from './table-data-columns';
+import { readHeaderColumns, filterOperators, resolveDateFilter } from './table-data-columns';
 import type { DataColumn, TableRecord } from './table-data';
 import { readMapTableData } from './map-data';
 
@@ -123,7 +123,7 @@ export const readInsightsSnapshot = (markup: string): InsightsSnapshot => {
   const columns = readHeaderColumns(table);
   columns.forEach((column) => {
     if (!Array.isArray(column.filters)) return;
-    column.filters = cleanFilterValues(column.filters);
+    column.filters = cleanFilterValues(column.filters).map((filter) => resolveDateFilter(column, filter));
     column.filters.forEach((filter) => {
       if (filter.type && !['text', 'date', 'price', 'number', 'select'].includes(filter.type)) {
         throw new Error('Unsupported Insights filter type.');

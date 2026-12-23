@@ -3,6 +3,17 @@ import { filterOperators } from './table-filter-controls';
 
 export { filterOperators };
 
+// Looker can supply a generic text filter even for a date field.
+export const resolveDateFilter = (column: DataColumn, filter: DataFilter): DataFilter => {
+  if (column.format !== 'date' || (filter.type && filter.type !== 'text')) return filter;
+  const operator = filter.operator?.toLowerCase();
+  return {
+    ...filter,
+    type: 'date',
+    operator: operator === 'contains' ? 'equals' : operator === 'does not contain' ? 'does not equal' : filter.operator,
+  };
+};
+
 export const activeFilter = (filter: DataFilter): boolean =>
   filter.value !== undefined && filter.value !== null && filter.value !== '';
 
