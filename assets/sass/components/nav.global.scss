@@ -945,8 +945,6 @@ iam-nav #insights-button::before {
   background: linear-gradient(90deg, #001824 0%, #4EF3F4 99.99%) border-box;
   mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
   pointer-events: none;
   margin: 0!important;
 }
