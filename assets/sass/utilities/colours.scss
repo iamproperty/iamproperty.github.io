@@ -18,8 +18,19 @@
   );
 
   @each $color, $value in $theme-colors {
-    .text-#{$color} {
-      color: var(--colour-#{$color}) !important;
+
+    @if $color == 'primary' {
+      /* #region Primary colour */
+      .text-primary {
+        color: var(--colour-heading) !important;
+      }
+      /* #endregion */
+    }
+    @else {
+        
+      .text-#{$color} {
+        color: var(--colour-#{$color}) !important;
+      }
     }
 
     .bg-#{$color} {

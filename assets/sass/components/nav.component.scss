@@ -871,7 +871,7 @@ slot[name='menus'] {
 :host(.nav--sticky) {
 
   hr {
-    border-top: 1px solid #eeeeee;
+    border-top: 1px solid light-dark(#eeeeee, #000000);
     height: 2px;
     position: absolute;
     left: 50%;
