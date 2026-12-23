@@ -74,7 +74,10 @@
   font-weight: 900;
   font-style: normal;
 }
+:host(.inside-hub) {
 
+  color-scheme: light!important;
+}
 .wrapper {
   min-height: 25rem;
 
