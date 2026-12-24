@@ -1,5 +1,6 @@
 <script setup>
   import DSHeader from '../DSHeader.vue';
+  import Integration from '../Integration.vue';
   import headerImg from '../../img/type-header.png';
   import sliderAnatomy from '../../img/slider-anatomy.png';
   import sliderUsage1 from '../../img/slider-usage-1.png';
@@ -217,5 +218,6 @@
         <a href="/pdfs/slider.pdf" download>Download latest designs</a>
       </div>
     </div>
+    <Integration component="slider" />
   </main>
 </template>

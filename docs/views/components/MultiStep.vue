@@ -179,23 +179,6 @@
 </form></MultiStep></dialog>`}}</code></pre>
       </template>
 
-      <template #slots>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>Default (body)</th>
-              <td>The default slot adds content to the body of the component.</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-
       <template #classes>
         <table>
           <thead>

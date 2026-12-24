@@ -4,6 +4,7 @@
   import Menu from '@/components/Menu/Menu.vue';
 
   import TrackEvents from '../TrackEvents.vue';
+  import Integration from '../Integration.vue';
 
   import DSHeader from '../DSHeader.vue';
   import headerImg from '../../img/cards-header.png';
@@ -268,6 +269,7 @@
         </span>
       </button>
     </Calendar>
+    <Integration component="calendar" />
   </main>
 </template>
 <style lang="scss" scoped>

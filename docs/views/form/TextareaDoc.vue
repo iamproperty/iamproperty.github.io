@@ -22,7 +22,7 @@
       </label>
     </div>
 
-    <Integration component="carousel" componentName="iam-carousel">
+    <Integration>
       <template #html-element>
         <pre><code>{{`<label>
   Add referral note

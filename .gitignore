@@ -34,6 +34,7 @@ dist-ssr
 
 # Testing files
 __diff_output__
+/.visual-snapshots/
 
 # Compiled filed
 assets/css

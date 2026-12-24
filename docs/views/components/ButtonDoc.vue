@@ -17,5 +17,6 @@
     <IamButton data-copy-text="/report2" title="/report2"
       ><button class="btn btn-primary">copy report link</button></IamButton
     >
+    <Integration component="button" />
   </main>
 </template>

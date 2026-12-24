@@ -248,22 +248,6 @@
         <p class="note mb-3"><strong>Note: </strong>See the button classes.</p>
       </template>
 
-      <template #parts>
-        <table>
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>dropdown</th>
-              <td>The arrowed button that opens the menu</td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
     </Integration>
     <Versions pdf="/pdfs/split-buttons.pdf">
       <table>
