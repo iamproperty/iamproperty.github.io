@@ -155,12 +155,12 @@
       margin: 0 0 0.25rem 0 !important;
     }
 
-    &:is(:hover, :focus) {
+    &:is(:hover, :focus-visible) {
       background: var(--option-bg-hover) !important;
       color: var(--option-color-hover) !important;
     }
 
-    &:has(:is(:hover, :focus)) {
+    &:has(:is(:hover, :focus-visible)) {
       background: var(--option-bg-hover) !important;
       color: var(--option-color-hover) !important;
     }

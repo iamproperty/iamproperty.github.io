@@ -71,9 +71,9 @@
       }
     }
 
-    &.btn-secondary:is(:hover, :focus, .hover, :active, .active, [aria-expanded], :focus-within):not([disabled]):not(
-        .btn-collapse
-      ) {
+    &.btn-secondary:is(:hover, :focus-visible, .hover, :active, .active, [aria-expanded], :has(:focus-visible)):not(
+        [disabled]
+      ):not(.btn-collapse) {
       background-color: var(--colour);
       color: var(--colour-primary-theme);
       outline-color: var(--colour);

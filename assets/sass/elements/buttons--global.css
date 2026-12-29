@@ -81,8 +81,8 @@
     }
   }
 
-  a:is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) .btn,
-  .btn:is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) {
+  a:is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) .btn,
+  .btn:is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) {
     text-decoration: none;
 
     background: var(--colour-btn-bg-hover);
@@ -123,8 +123,8 @@
     padding-right: 3.5rem; /*56 */
   }
 
-  a:is(:hover, :focus, .hover):not([disabled], :active, .active) .btn.btn-complete,
-  .btn.btn-complete:is(:hover, :focus, .hover):not([disabled], :active, .active) {
+  a:is(:hover, :focus-visible, .hover):not([disabled], :active, .active) .btn.btn-complete,
+  .btn.btn-complete:is(:hover, :focus-visible, .hover):not([disabled], :active, .active) {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
 
@@ -209,8 +209,8 @@
     }
   }
 
-  a:is(:hover, :focus, .hover):not([disabled], :active, .active) .btn.btn--prompt,
-  .btn.btn--prompt:is(:hover, :focus, .hover):not([disabled], :active, .active) {
+  a:is(:hover, :focus-visible, .hover):not([disabled], :active, .active) .btn.btn--prompt,
+  .btn.btn--prompt:is(:hover, :focus-visible, .hover):not([disabled], :active, .active) {
     &:after {
       margin-left: 1.5rem;
       margin-right: -0.5rem;

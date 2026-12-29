@@ -68,19 +68,19 @@
     --svg-width: 4.692307692307692em; /* 610/130 */
   }
 
-  a.brand:not(:hover, :focus, :active) {
+  a.brand:not(:hover, :focus-visible, :active) {
     color: var(--colour-brand);
   }
 
-  a:not(:hover, :focus, :active) .brand {
+  a:not(:hover, :focus-visible, :active) .brand {
     color: var(--colour-brand);
   }
 
-  :is(a.brand:hover, a.brand:focus, a.brand:active) {
+  :is(a.brand:hover, a.brand:focus-visible, a.brand:active) {
     color: currentColor !important;
   }
 
-  :is(a:hover, a:focus, a:active) .brand {
+  :is(a:hover, a:focus-visible, a:active) .brand {
     color: currentColor !important;
   }
 

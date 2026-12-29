@@ -113,7 +113,7 @@
     font-size: inherit;
   }
 
-  button:focus {
+  button:focus-visible {
     border-radius: initial;
     outline: 2px auto -webkit-focus-ring-color;
   }

@@ -322,7 +322,7 @@ slot[name='selectall'] {
     text-align: center;
     line-height: 1;
 
-    &:not(:hover, :focus) {
+    &:not(:hover, :focus-visible) {
       border-color: transparent;
       background-color: transparent;
     }
@@ -356,15 +356,15 @@ slot[name='selectall'] {
   #saveColumns {
     margin-left: 0.25rem;
   }
-  #saveColumns:not(:hover, :focus, :active) {
+  #saveColumns:not(:hover, :focus-visible, :active) {
     background-color: var(--colour-warning);
   }
-  #saveColumns:is(:hover, :focus, :active) {
+  #saveColumns:is(:hover, :focus-visible, :active) {
     background-color: transparent;
     color: var(--colour-heading);
     border-color: var(--colour-warning);
   }
-  #cancelColumns:not(:hover, :focus, :active) {
+  #cancelColumns:not(:hover, :focus-visible, :active) {
     border-color: var(--colour-border);
   }
 }

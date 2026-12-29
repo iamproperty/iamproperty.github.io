@@ -67,7 +67,7 @@
     aspect-ratio: 1 / 1;
     display: none;
 
-    &:not(:hover, :focus) {
+    &:not(:hover, :focus-visible) {
       outline-color: transparent !important;
       background-color: transparent !important;
     }

@@ -148,7 +148,7 @@ iam-tabs.tabs--guided::part(next-button):not(:hover) {
 
     &:not(.disabled) {
       &:hover:after,
-      &:focus:after,
+      &:focus-visible:after,
       &.focus:after {
         transform: translate(-50%, 0) scale(0.6, 1);
       }

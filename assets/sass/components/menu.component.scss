@@ -125,7 +125,7 @@
   }
 }
 
-::slotted(*:is(button, a, label, iam-button):is(:hover, .hover, :focus, .focus)) {
+::slotted(*:is(button, a, label, iam-button):is(:hover, .hover, :focus-visible, .focus)) {
   /* all: unset !important; */
   background: var(--colour-light) !important;
   border-radius: 0.25rem !important;

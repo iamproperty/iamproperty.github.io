@@ -210,7 +210,7 @@ iam-bento-grid {
           opacity: 0;
         }
 
-        :is(:hover, :focus) [role='presentation'] {
+        :is(:hover, :focus-visible) [role='presentation'] {
           opacity: 1;
         }
 

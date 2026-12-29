@@ -62,7 +62,7 @@
 
       &:hover,
       &:active,
-      &:focus {
+      &:focus-visible {
         border-top-left-radius: 0;
         border-bottom-left-radius: 0;
       }
@@ -109,7 +109,7 @@
 .btn-secondary:not([disabled]) {
   &:hover,
   &:active,
-  &:focus {
+  &:focus-visible {
     i {
       color: white !important;
     }
@@ -122,7 +122,7 @@
 
     &:hover,
     &:active,
-    &:focus {
+    &:focus-visible {
       i {
         color: black !important;
       }

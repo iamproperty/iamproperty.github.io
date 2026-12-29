@@ -32,7 +32,7 @@
     overflow: hidden;
   }
 
-  .btn-action:not(:hover):not(:focus) {
+  .btn-action:not(:hover):not(:focus-visible) {
     outline-color: transparent !important;
     background: transparent !important;
   }

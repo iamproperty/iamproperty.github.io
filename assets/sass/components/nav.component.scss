@@ -197,7 +197,7 @@
 }
 
 :host(.bg-primary) .btn {
-  &:is(:hover, :focus) {
+  &:is(:hover, :focus-visible) {
     color: var(--colour-inverted);
   }
 }
@@ -816,7 +816,7 @@ slot[name='menus'] {
     }
   }
 
-  a:is(:hover,:focus) {
+  a:is(:hover,:focus-visible) {
     text-decoration: underline;
   }
 

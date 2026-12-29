@@ -90,7 +90,7 @@ slot[name='secondary'] {
   z-index: 999;
 }
 
-::slotted([slot='secondary']:not(:hover, :focus, :active, .hover)) {
+::slotted([slot='secondary']:not(:hover, :focus-visible, :active, .hover)) {
   background: none !important;
   color: var(--colour-btn) !important;
 }
@@ -139,7 +139,7 @@ slot[name='secondary'] {
   z-index: 99;
   border: none;
 }
-:host(:not(.prevent-hover)) ::slotted([slot='primary-action']:is(:hover, :focus, .hover)) {
+:host(:not(.prevent-hover)) ::slotted([slot='primary-action']:is(:hover, :focus-visible, .hover)) {
   outline: 2px solid var(--hover-outline-colour);
   outline-offset: -2px;
   border-radius: var(--card-border-radius) !important;

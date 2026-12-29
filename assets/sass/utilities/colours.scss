@@ -27,7 +27,7 @@
       background-color: var(--colour-#{$color}) !important;
     }
 
-    .hover-#{$color}:is(:hover, :focus, :focus-within) {
+    .hover-#{$color}:is(:hover, :focus-visible, :has(:focus-visible)) {
       --bg-colour: var(--colour-#{$color}) !important;
       background-color: var(--colour-#{$color}) !important;
     }

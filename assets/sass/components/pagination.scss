@@ -141,7 +141,7 @@
     color: var(--colour-info);
   }
 
-  &:is(:hover, :focus):not(:disabled) {
+  &:is(:hover, :focus-visible):not(:disabled) {
     background-color: var(--pagination-link-color);
     color: var(--colour-hover);
   }

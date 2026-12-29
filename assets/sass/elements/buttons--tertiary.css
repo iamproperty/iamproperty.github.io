@@ -40,7 +40,7 @@
       margin-right: 0;
     }
 
-    &:is(:hover, :focus, .hover, :focus-within):not([disabled], :disabled, :active, .active) {
+    &:is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :disabled, :active, .active) {
       &:after {
         width: 60% !important;
       }

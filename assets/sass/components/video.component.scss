@@ -47,7 +47,7 @@
       transform: translate(-50%, -50%);
     }
 
-    &:is(:hover, :focus):not(:active) button {
+    &:is(:hover, :focus-visible):not(:active) button {
       --colour-btn-bg: var(--colour-white) !important;
       --colour-btn-border: var(--colour-white) !important;
     }
