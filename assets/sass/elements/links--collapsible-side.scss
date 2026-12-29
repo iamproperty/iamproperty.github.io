@@ -55,7 +55,7 @@
   .vertical-tabs a,
   iam-collapsible-side a {
     &:hover,
-    &:focus,
+    &:focus-visible,
     &[aria-expanded] {
       background-color: var(--colour-activeLink) !important;
     }

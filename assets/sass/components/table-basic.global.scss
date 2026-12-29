@@ -140,7 +140,7 @@ $selector: 'iam-table, iam-table-basic, iam-table-no-submit, iam-table-submit, i
           margin-top: 2rem;
         }
 
-        &:is(:hover, :focus, .hover) {
+        &:is(:hover, :focus-visible, .hover) {
           --row-bg: var(--colour-canvas-2);
         }
       }

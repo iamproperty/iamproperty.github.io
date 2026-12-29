@@ -49,7 +49,7 @@
       border: 1px solid var(--colour-success);
     }
 
-    &:is(:hover, :focus):not(:active) {
+    &:is(:hover, :focus-visible):not(:active) {
       &:after {
         background-color: var(--colour-white);
         border-color: var(--colour-white);

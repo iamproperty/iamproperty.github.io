@@ -36,7 +36,7 @@
   }
 }
 
-:host(:is(:hover, :focus, .hover)) {
+:host(:is(:hover, :focus-visible, .hover)) {
   outline: none;
 
   :is(.card__body, .card__footer) {

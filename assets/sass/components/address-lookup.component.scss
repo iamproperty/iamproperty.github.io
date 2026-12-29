@@ -231,7 +231,7 @@ input[name='postcode'] {
   text-align: center;
   line-height: 1;
 
-  &:not(:hover, :focus) {
+  &:not(:hover, :focus-visible) {
     border-color: transparent;
     background-color: transparent;
   }

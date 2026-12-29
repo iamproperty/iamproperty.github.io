@@ -42,13 +42,13 @@
       }
     }
 
-    a:not(.btn-primary):is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) &,
-    &:not(.btn-primary):is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) {
+    a:not(.btn-primary):is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) &,
+    &:not(.btn-primary):is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) {
       background: var(--colour-btn-action-hover-bg);
     }
 
-    .btn-primary:is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) &,
-    &.btn-primary:is(:hover, :focus, .hover, :focus-within):not([disabled], :active, .active) {
+    .btn-primary:is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) &,
+    &.btn-primary:is(:hover, :focus-visible, .hover, :has(:focus-visible)):not([disabled], :active, .active) {
       filter: brightness(90%);
       background: var(--colour-btn-bg);
       border: var(--btn-border-width) solid var(--colour-btn-border);

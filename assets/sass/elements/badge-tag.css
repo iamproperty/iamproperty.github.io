@@ -45,7 +45,7 @@
       margin-left: 0.5rem;
     }
 
-    &:is(:hover, :focus, .hover, :focus-within, :focus-visible) {
+    &:is(:hover, :focus-visible, .hover, :has(:focus-visible)) {
       background: color-mix(in oklab, var(--colour), #000000 5%);
     }
 
@@ -78,11 +78,11 @@
       display: none;
     }
 
-    &:is(:hover, :focus) {
+    &:is(:hover, :focus-visible) {
       background: #eeeeee;
     }
 
-    &:has(:hover, :focus) {
+    &:has(:hover, :focus-visible) {
       background: #eeeeee !important;
     }
 

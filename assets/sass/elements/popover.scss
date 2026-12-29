@@ -139,7 +139,7 @@
         a {
           padding: 0.375rem; /* 6 */
 
-          &:not(:hover, :focus, :active) {
+          &:not(:hover, :focus-visible, :active) {
             border-color: transparent;
           }
           margin: 0;
@@ -165,11 +165,11 @@
           max-width: var(--menu-item-width, 100%);
           text-align: var(--menu-item-text-align, left);
 
-          &:not(:hover, :focus, :active) {
+          &:not(:hover, :focus-visible, :active) {
             border-color: transparent;
           }
 
-          &:is(:hover, :focus) {
+          &:is(:hover, :focus-visible) {
             background: var(--colour-light) !important;
             border-radius: 0.25rem !important;
           }

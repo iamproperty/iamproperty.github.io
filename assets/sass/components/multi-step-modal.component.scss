@@ -67,7 +67,7 @@ dialog[open] {
     z-index: var(--index-floating);
     margin: 0;
 
-    &:not(:hover, :focus, :active) {
+    &:not(:hover, :focus-visible, :active) {
       background-color: Canvas;
     }
 

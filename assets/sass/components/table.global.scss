@@ -187,7 +187,7 @@ $selector: 'iam-table, iam-table-basic, iam-table-no-submit, iam-table-submit, i
     [data-expand-button] {
       margin: 0.25rem 0 0 0;
 
-      &:not(:hover, :focus) {
+      &:not(:hover, :focus-visible) {
         background-color: transparent;
         border-color: transparent;
       }

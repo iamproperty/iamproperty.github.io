@@ -169,7 +169,8 @@ class iamModal extends HTMLElement {
           event.clientY < dialogDimensions.top ||
           event.clientY > dialogDimensions.bottom
         ) {
-          if (!event.target.closest('dialog *')) closeModal(this); // Weird bug when interacting with radio input fields within dialogs cuases it to close
+          // Clicks from the keyboard and from labels have no real coordinates, so check that the backdrop was the target
+          if (event.composedPath()[0] === dialog) closeModal(this);
         }
       }
     });

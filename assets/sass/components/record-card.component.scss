@@ -9,7 +9,7 @@
   position: relative;
 }
 
-:host(:is(:hover, :focus, .hover)) {
+:host(:is(:hover, :focus-visible, .hover)) {
   --hover-outline-colour-default: var(--colour, var(--colour-primary));
   outline: 2px solid var(--hover-outline-colour, var(--hover-outline-colour-default));
   outline-offset: -2px;

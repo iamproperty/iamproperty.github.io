@@ -8,7 +8,7 @@
       color: var(--link-hover-color);
       text-decoration: none;
     }
-    &:is(:hover, :focus, .hover, :focus-within) {
+    &:is(:hover, :focus-visible, .hover, :has(:focus-visible)) {
       color: var(--colour-hover);
     }
 
@@ -81,7 +81,7 @@
       margin-right: 0;
     }
 
-    &:not([disabled]):is(:hover, :focus, .hover, :active, .active, :focus-within) {
+    &:not([disabled]):is(:hover, :focus-visible, .hover, :active, .active, :has(:focus-visible)) {
       &:after {
         width: 60%;
       }
@@ -118,7 +118,7 @@
         }
       }
 
-      &:not([disabled]):is(:hover, :focus, .hover, :focus-within) {
+      &:not([disabled]):is(:hover, :focus-visible, .hover, :has(:focus-visible)) {
         color: var(--colour-hover);
         text-decoration: none;
       }
@@ -161,30 +161,30 @@
       }
     }
 
-    &:not(:hover, :focus, .hover, :active, .active):not(:has(input)) {
+    &:not(:hover, :focus-visible, .hover, :active, .active):not(:has(input)) {
       outline: none !important;
     }
 
-    &:is(:focus) {
+    &:is(:focus-visible) {
       --card-icon-bg: var(--colour-primary-theme);
       --card-icon-colour: #ffffff;
       outline: 2px solid var(--hover-outline-colour);
     }
 
-    &:is(:focus) {
+    &:is(:focus-visible) {
       --card-icon-bg: var(--colour-primary-theme);
       --card-icon-colour: #ffffff;
       outline: 2px solid var(--hover-outline-colour);
     }
 
-    &:is(:hover, :focus, .hover) {
+    &:is(:hover, :focus-visible, .hover) {
       --card-icon-bg: var(--colour-primary-theme);
       --card-icon-colour: #ffffff;
 
       outline: 2px solid var(--hover-outline-colour);
     }
 
-    &:has(.card--article):is(:hover, :focus, .hover) {
+    &:has(.card--article):is(:hover, :focus-visible, .hover) {
       outline: none !important;
     }
 
@@ -199,7 +199,7 @@
       outline: 1px solid var(--colour-border, red);
     }
 
-    &:has(input):is(:hover, :focus) {
+    &:has(input):is(:hover, :focus-visible) {
       --card-bg: var(--colour-light);
     }
 
@@ -227,8 +227,8 @@
     }
   }
 
-  iam-carousel.carousel--article-cards :is(a, button, label):is(:hover, .hover, :focus) iam-card,
-  :is(a, button, label):is(:hover, .hover, :focus) iam-card.card--article,
+  iam-carousel.carousel--article-cards :is(a, button, label):is(:hover, .hover, :focus-visible) iam-card,
+  :is(a, button, label):is(:hover, .hover, :focus-visible) iam-card.card--article,
   iam-card.article-card:has([slot='link']:hover),
   iam-carousel.carousel--article-cards iam-card:has([slot='link']:hover) {
     --card-head-overlay: linear-gradient(357.98deg, #1ebee6 1.36%, rgba(17, 106, 128, 0) 97.97%);

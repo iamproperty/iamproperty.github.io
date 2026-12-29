@@ -24,7 +24,7 @@
       font-size: 1.33em;
     }
 
-    &:not(:hover, :focus) {
+    &:not(:hover, :focus-visible) {
       background-color: transparent;
       outline: none;
     }
@@ -129,7 +129,7 @@
     padding-left: 2rem!important;
   }
 
-  ::slotted(button:first-child:last-child:not(:hover, :focus)) {
+  ::slotted(button:first-child:last-child:not(:hover, :focus-visible)) {
 
     background-color: transparent !important;
     outline: none !important;

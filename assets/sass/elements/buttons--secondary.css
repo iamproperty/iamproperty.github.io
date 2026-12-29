@@ -9,8 +9,8 @@
     }
   }
 
-  a:is(:hover, :focus, .hover, :active, .active):not([disabled]) .btn-secondary,
-  .btn-secondary:is(:hover, :focus, .hover, :focus-within, :active, .active):not([disabled]) {
+  a:is(:hover, :focus-visible, .hover, :active, .active):not([disabled]) .btn-secondary,
+  .btn-secondary:is(:hover, :focus-visible, .hover, :has(:focus-visible), :active, .active):not([disabled]) {
     background: var(--colour-btn-secondary-bg-hover);
     color: var(--colour-btn-secondary-hover);
   }
